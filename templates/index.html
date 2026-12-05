@@ -14,6 +14,10 @@
         <button type="submit" class="btn btn-primary">Yükle</button>
     </form>
 
+     {% if ozet %}
+        <h2 class="mt-4">PDF'teki özet</h2>
+        <pre>{{ ozet }}</pre>
+    {% endif %}
     {% if metin %}
         <h2 class="mt-4">PDF'teki metin</h2>
         <pre>{{ metin }}</pre>
