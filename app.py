@@ -8,5 +8,5 @@ def ana_sayfa():          # def = fonksiyon tanımlar, süslü parantez yerine g
 
 if __name__ == "__main__":   # dosya doğrudan çalıştırılırsa (Java'daki main gibi)
     app.run(debug=True)      # sunucuyu başlat, debug=True kod değişince kendini yeniler
-    python app.py
+   
     
