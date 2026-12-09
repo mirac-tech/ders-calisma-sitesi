@@ -118,6 +118,23 @@
             position: fixed; width: 10px; height: 14px; z-index: 9999;
             pointer-events: none; border-radius: 2px;
         }
+
+        /* ---------- 8) Quiz ---------- */
+        .skor { color: #ff0; font-weight: bold; }
+        .quiz-soru { font-size: 1.2rem; margin-bottom: 16px; }
+        .sik {
+            display: block; width: 100%; text-align: left; margin-bottom: 8px;
+            background: rgba(255,255,255,0.06); color: #e8e8ff;
+            border: 1px solid rgba(0,255,255,0.5); border-radius: 10px; padding: 10px 14px;
+            transition: all 0.2s;
+        }
+        .sik:hover:not(:disabled) { background: rgba(0,255,255,0.15); box-shadow: 0 0 10px #0ff; transform: translateX(4px); }
+        .sik.dogru  { background: #11998e; border-color: #38ef7d; box-shadow: 0 0 12px #38ef7d; color: #fff; }
+        .sik.yanlis { background: #8e1131; border-color: #ff3d6e; box-shadow: 0 0 12px #ff3d6e; color: #fff;
+                      animation: titre 0.4s; }
+        @keyframes titre { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .btn-neon { background: transparent; color: #0ff; border: 1px solid #0ff; }
+        .btn-neon:hover { background: #0ff; color: #0f0c29; box-shadow: 0 0 12px #0ff; }
     </style>
 </head>
 <body>
@@ -162,6 +179,20 @@
   {% endif %}
 
   {% if sorular %}
+  <!-- Quiz: sorular JavaScript ile tek tek gösterilir -->
+  <div class="neon mb-4 giris">
+    <div class="neon-ic">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="mb-0">🎯 Quiz</h4>
+        <span id="quiz-skor" class="skor">✅ 0 &nbsp; ❌ 0</span>
+      </div>
+      <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.1);">
+        <div id="quiz-ilerleme" class="progress-bar" style="width: 0%; background: linear-gradient(90deg, #f0f, #0ff);"></div>
+      </div>
+      <div id="quiz-alan"></div>
+    </div>
+  </div>
+
   <h4 class="mb-3 text-white giris">🃏 Flashcard'lar <small class="fs-6">(çevirmek için karta tıkla)</small></h4>
   <div class="row g-3 mb-4">
     {% for s in sorular %}
@@ -219,6 +250,104 @@
     });
     kart.addEventListener("mouseleave", function () { kart.style.transform = ""; });
   });
+
+  // ---------- Quiz ----------
+  // Python'dan gelen soru listesi. tojson filtresi Python listesini JavaScript dizisine çevirir.
+  var SORULAR = {{ sorular|tojson }};
+  var tur = [];          // bu turda sorulacak sorular
+  var sira = 0;          // şu an kaçıncı sorudayız
+  var dogruSayisi = 0;
+  var yanlislar = [];    // yanlış yapılan sorular (sonra tekrar sorulacak)
+
+  function quizBaslat(liste) {
+    tur = liste.slice();              // listenin kopyası
+    tur.sort(function () { return Math.random() - 0.5; });   // karıştır
+    sira = 0; dogruSayisi = 0; yanlislar = [];
+    soruGoster();
+  }
+
+  function skoruGuncelle() {
+    document.getElementById("quiz-skor").innerHTML = "✅ " + dogruSayisi + " &nbsp; ❌ " + yanlislar.length;
+    document.getElementById("quiz-ilerleme").style.width = (sira / tur.length * 100) + "%";
+  }
+
+  function soruGoster() {
+    skoruGuncelle();
+    if (sira >= tur.length) { sonucGoster(); return; }
+    var s = tur[sira];
+    var alan = document.getElementById("quiz-alan");
+    alan.innerHTML = "";
+
+    var baslik = document.createElement("div");
+    baslik.className = "ipucu mb-1";
+    baslik.textContent = "Soru " + (sira + 1) + " / " + tur.length;
+    alan.appendChild(baslik);
+
+    var soru = document.createElement("div");
+    soru.className = "quiz-soru";
+    soru.textContent = s.soru;        // textContent: metni güvenli şekilde yazar
+    alan.appendChild(soru);
+
+    s.secenekler.forEach(function (secenek) {
+      var btn = document.createElement("button");
+      btn.className = "sik";
+      btn.textContent = secenek;
+      btn.onclick = function (e) { cevapla(btn, secenek, s, e); };
+      alan.appendChild(btn);
+    });
+  }
+
+  function cevapla(btn, secilen, s, e) {
+    // Bütün şıkları kilitle, doğru olanı yeşil yap
+    document.querySelectorAll("#quiz-alan .sik").forEach(function (b) {
+      b.disabled = true;
+      if (b.textContent === s.cevap) b.classList.add("dogru");
+    });
+    if (secilen === s.cevap) {
+      dogruSayisi++;
+      konfetiPatlat(e.clientX, e.clientY);
+    } else {
+      btn.classList.add("yanlis");
+      yanlislar.push(s);              // tekrar sormak için sakla
+    }
+    sira++;
+    skoruGuncelle();
+
+    var ileri = document.createElement("button");
+    ileri.className = "btn btn-primary mt-2";
+    ileri.textContent = sira < tur.length ? "Sonraki soru ➜" : "Sonucu gör";
+    ileri.onclick = soruGoster;
+    document.getElementById("quiz-alan").appendChild(ileri);
+  }
+
+  function sonucGoster() {
+    var alan = document.getElementById("quiz-alan");
+    var yuzde = Math.round(dogruSayisi / tur.length * 100);
+    alan.innerHTML =
+      '<div class="text-center py-3">' +
+      '<div style="font-size:3rem">' + (yuzde === 100 ? "🏆" : yuzde >= 50 ? "👏" : "💪") + '</div>' +
+      '<h3 class="logo" style="font-size:2rem">' + dogruSayisi + " / " + tur.length + " doğru</h3>" +
+      '<p>' + (yanlislar.length ? yanlislar.length + " soruyu yanlış yaptın. Onları tekrar çözelim mi?" : "Hepsi doğru, harika!") + "</p>" +
+      '<div id="sonuc-butonlar" class="d-flex gap-2 justify-content-center"></div></div>';
+
+    var butonlar = document.getElementById("sonuc-butonlar");
+    if (yanlislar.length) {
+      var tekrar = document.createElement("button");
+      tekrar.className = "btn btn-primary";
+      tekrar.textContent = "🔁 Yanlışları tekrar sor (" + yanlislar.length + ")";
+      var eskiYanlislar = yanlislar;
+      tekrar.onclick = function () { quizBaslat(eskiYanlislar); };
+      butonlar.appendChild(tekrar);
+    }
+    var bastan = document.createElement("button");
+    bastan.className = "btn btn-neon";
+    bastan.textContent = "Baştan başla";
+    bastan.onclick = function () { quizBaslat(SORULAR); };
+    butonlar.appendChild(bastan);
+    if (yuzde === 100) konfetiPatlat(innerWidth / 2, innerHeight / 2);
+  }
+
+  if (SORULAR.length) quizBaslat(SORULAR);
 
   // ---------- Konfeti ----------
   function konfetiPatlat(x, y) {

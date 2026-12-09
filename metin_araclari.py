@@ -29,7 +29,8 @@ YASAKLI = {
     "hangileri", "hangisinde", "doğru", "yanlış", "doğrudur", "yanlıştır",
     "verilen", "verilmiştir", "soru", "sorular", "soruları", "cevap", "cevabı",
     "puan", "puandır", "seçenek", "şık", "açıklayınız", "yazınız", "nedir",
-    "nelerdir", "belirtiniz", "veriniz", "örnek", "örnekler",
+    "nelerdir", "belirtiniz", "veriniz", "örnek", "örnekler", "ders", "dersi",
+    "notu", "notları", "bölüm", "konu", "sayfa", "vize", "final", "sınav", "sınavı",
 }
 
 
