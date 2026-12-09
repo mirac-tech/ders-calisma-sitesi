@@ -1,10 +1,11 @@
-import re
+from metin_araclari import cumlelere_bol
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 def ozet_cikar(metin, cumle_sayisi=5):
     # 1) Metni cümlelere böl: . ! ? işaretlerinden sonra veya satır sonunda
-    cumleler = re.split(r"(?<=[.!?])\s+|\n+", metin)
-    cumleler = [c.strip() for c in cumleler if len(c.split()) > 3]
+    #    (bu iş artık metin_araclari.py'deki cumlelere_bol fonksiyonunda;
+    #    soru üretme ve soru-cevap da aynı fonksiyonu kullanıyor)
+    cumleler = cumlelere_bol(metin)
 
     if len(cumleler) <= cumle_sayisi:
         return cumleler

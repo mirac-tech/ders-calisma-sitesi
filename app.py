@@ -20,7 +20,7 @@ def ana_sayfa():
 
         if metin:                                      # YENİ: metin varsa
             ozet = "\n\n".join(ozet_cikar(metin))      # YENİ: özeti çıkar
-            sorular = soru_uret(ozet_cikar(metin))
+            sorular = soru_uret(ozet_cikar(metin, 10), metin)   # özetin 10 cümlesinden soru üret
     return render_template("index.html", metin=metin, ozet=ozet,sorular=sorular)   # YENİ: ozet'i de gönder
 
 if __name__ == "__main__":
