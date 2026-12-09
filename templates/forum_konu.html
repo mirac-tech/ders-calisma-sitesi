@@ -1,0 +1,43 @@
+{% set sayfa_basligi = konu.baslik %}
+{% include "_sayfa_ust.html" %}
+
+<a href="{{ url_for('topluluk.forum') }}" class="text-info">← Foruma dön</a>
+
+<div class="neon my-3 giris">
+  <div class="neon-ic">
+    <h3 class="dok-baslik">{{ konu.baslik }}</h3>
+    <div class="mesaj-ust">
+      <a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=konu.kullanici_adi) }}">{{ konu.avatar }} {{ konu.kullanici_adi }}</a>
+      <small class="ipucu mt-0">· {{ konu.tarih[:16] }}</small>
+    </div>
+    {# Kullanıcının yazdığı metin: Jinja otomatik escape eder, HTML/JS çalışmaz #}
+    <p class="mt-2 mb-1" style="white-space: pre-line;">{{ konu.metin }}</p>
+    {% set tur = "konu" %}{% set icerik_id = konu.id %}{% include "_icerik_araclari.html" %}
+  </div>
+</div>
+
+{% for y in yanitlar %}
+<div class="yanit giris" {% if loop.last %}id="son"{% endif %}>
+  <div class="mesaj-ust">
+    <a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=y.kullanici_adi) }}">{{ y.avatar }} {{ y.kullanici_adi }}</a>
+    <small class="ipucu mt-0">· {{ y.tarih[:16] }}</small>
+  </div>
+  <p class="mb-1" style="white-space: pre-line;">{{ y.metin }}</p>
+  {% set tur = "yanit" %}{% set icerik_id = y.id %}{% include "_icerik_araclari.html" %}
+</div>
+{% endfor %}
+
+{% if kullanici %}
+<div class="neon mt-3 giris">
+  <div class="neon-ic">
+    <form method="POST">
+      <textarea name="metin" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Yanıtını yaz..." required></textarea>
+      <button class="btn btn-primary">Yanıtla</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="davet mt-3">Yanıt yazmak için <a href="{{ url_for('giris') }}">giriş yap</a>.</div>
+{% endif %}
+
+{% include "_sayfa_alt.html" %}

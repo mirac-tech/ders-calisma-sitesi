@@ -1,0 +1,59 @@
+{% set sayfa_basligi = "Mesajlar" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-2 giris">✉️ Mesajlar</h2>
+<p class="text-center ipucu mt-0 mb-4 giris">Sadece arkadaşlarınla mesajlaşabilirsin. Birinin profiline gidip "➕ Arkadaş ekle"ye bas;
+  o kabul edince mesajlaşabilirsiniz.</p>
+
+<!-- Gelen arkadaşlık istekleri -->
+{% if istekler %}
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h5>🔔 Arkadaşlık istekleri ({{ istekler|length }})</h5>
+    {% for i in istekler %}
+    <div class="forum-satir">
+      <div class="forum-avatar">{{ i.avatar }}</div>
+      <div class="flex-grow-1">
+        <a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=i.kullanici_adi) }}">{{ i.kullanici_adi }}</a>
+        <br><small class="ipucu mt-0">{{ i.tarih[:16] }}</small>
+      </div>
+      <form method="POST" action="{{ url_for('topluluk.arkadaslik', kullanici_adi=i.kullanici_adi, islem='kabul') }}">
+        <button class="btn btn-sm btn-primary">✅ Kabul et</button></form>
+      <form method="POST" action="{{ url_for('topluluk.arkadaslik', kullanici_adi=i.kullanici_adi, islem='sil') }}">
+        <button class="btn btn-sm btn-neon">Reddet</button></form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-md-8">
+    {% for s in sohbetler %}
+    <a class="forum-satir giris" href="{{ url_for('topluluk.sohbet_sayfasi', kullanici_adi=s.kullanici_adi) }}">
+      <div class="forum-avatar">{{ s.avatar }}</div>
+      <div class="flex-grow-1 text-truncate">
+        <div class="forum-baslik">{{ s.kullanici_adi }}</div>
+        <small class="ipucu mt-0">{{ s.son_mesaj[:80] }}</small>
+      </div>
+      {% if s.okunmamis %}<span class="sayi-rozet">{{ s.okunmamis }}</span>{% endif %}
+    </a>
+    {% else %}
+    <p class="text-white">Henüz mesajın yok.</p>
+    {% endfor %}
+  </div>
+  <div class="col-md-4">
+    <div class="neon giris">
+      <div class="neon-ic">
+        <h6>👥 Arkadaşların ({{ arkadaslar|length }})</h6>
+        {% for a in arkadaslar %}
+        <a class="d-block profil-link py-1" href="{{ url_for('topluluk.sohbet_sayfasi', kullanici_adi=a.kullanici_adi) }}">{{ a.avatar }} {{ a.kullanici_adi }} <small class="text-info">✉️</small></a>
+        {% else %}
+        <p class="mb-0 ipucu">Henüz arkadaşın yok. <a href="{{ url_for('yarisma.skor') }}">Skor tablosundan</a> birinin profiline girip arkadaş ekleyebilirsin.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "_sayfa_alt.html" %}

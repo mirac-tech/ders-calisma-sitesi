@@ -1,0 +1,37 @@
+{% set sayfa_basligi = "Forum" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-2 giris">💬 Forum</h2>
+<p class="text-center ipucu mt-0 mb-4 giris">Ders konularını tartış, soru sor, çalışma arkadaşı bul. Kibar ol 💜</p>
+
+{% if kullanici %}
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <details {% if not konular %}open{% endif %}>
+      <summary><b>➕ Yeni tartışma başlat</b></summary>
+      <form method="POST" action="{{ url_for('topluluk.forum_yeni') }}" class="mt-2">
+        <input name="baslik" class="form-control mb-2" maxlength="120" placeholder="Başlık (ör. Mitoz ile mayoz arasındaki fark?)" required>
+        <textarea name="metin" class="form-control mb-2" rows="4" maxlength="2000" placeholder="Mesajın..." required></textarea>
+        <button class="btn btn-primary">Paylaş</button>
+      </form>
+    </details>
+  </div>
+</div>
+{% else %}
+<div class="davet mb-4 giris">Tartışmalara katılmak için <a href="{{ url_for('giris') }}">giriş yap</a>.</div>
+{% endif %}
+
+{% for k in konular %}
+<a class="forum-satir giris" href="{{ url_for('topluluk.forum_konu', konu_id=k.id) }}">
+  <div class="forum-avatar">{{ k.avatar }}</div>
+  <div class="flex-grow-1">
+    <div class="forum-baslik">{{ k.baslik }}</div>
+    <small class="ipucu mt-0">{{ k.kullanici_adi }} · {{ k.tarih[:16] }}</small>
+  </div>
+  <div class="text-end"><b>{{ k.yanit_sayisi }}</b><br><small>yanıt</small></div>
+</a>
+{% else %}
+<p class="text-center text-white">Henüz tartışma yok. İlkini sen başlat!</p>
+{% endfor %}
+
+{% include "_sayfa_alt.html" %}

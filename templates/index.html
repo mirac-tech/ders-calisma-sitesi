@@ -4,148 +4,7 @@
     <meta charset="UTF-8">
     <title>ÖzetLab</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        /* ---------- 1) Hareketli renkli arka plan ---------- */
-        body {
-            min-height: 100vh;
-            background: linear-gradient(-45deg, #0f0c29, #302b63, #6a3093, #1e3c72);
-            background-size: 400% 400%;
-            animation: arkaPlan 15s ease infinite;
-            overflow-x: hidden;
-        }
-        @keyframes arkaPlan {
-            0%   { background-position: 0% 50%; }
-            50%  { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* ---------- 2) Parçacık tuvali (arka planda, tıklamaları engellemez) ---------- */
-        #parcaciklar { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-        .container { position: relative; z-index: 1; }
-
-        /* ---------- 3) Başlık: dönen 3D küp + parlayan yazı ---------- */
-        .sahne { width: 70px; height: 70px; perspective: 400px; }
-        .kup {
-            width: 100%; height: 100%; position: relative;
-            transform-style: preserve-3d;
-            animation: don 8s linear infinite;
-        }
-        .kup div {
-            position: absolute; width: 70px; height: 70px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 30px; border-radius: 8px;
-            background: rgba(255,255,255,0.12);
-            border: 2px solid #0ff;
-            box-shadow: 0 0 12px #0ff inset;
-        }
-        .on   { transform: translateZ(35px); }
-        .arka { transform: rotateY(180deg) translateZ(35px); }
-        .sag  { transform: rotateY(90deg)  translateZ(35px); }
-        .sol  { transform: rotateY(-90deg) translateZ(35px); }
-        .ust  { transform: rotateX(90deg)  translateZ(35px); }
-        .alt  { transform: rotateX(-90deg) translateZ(35px); }
-        @keyframes don {
-            from { transform: rotateX(-20deg) rotateY(0deg); }
-            to   { transform: rotateX(-20deg) rotateY(360deg); }
-        }
-        .logo {
-            font-weight: 800; font-size: 3rem; margin: 0;
-            background: linear-gradient(90deg, #0ff, #f0f, #ff0, #0ff);
-            background-size: 300% 100%;
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: logoAkis 6s linear infinite;
-        }
-        @keyframes logoAkis { to { background-position: 300% 0; } }
-
-        /* ---------- 4) Neon kenarlı, fareyle eğilen kartlar ---------- */
-        .neon {
-            position: relative; border-radius: 16px; padding: 3px; overflow: hidden;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            transition: transform 0.15s ease;
-        }
-        .neon::before {               /* arkada dönen renkli ışık */
-            content: ""; position: absolute; inset: -50%;
-            background: conic-gradient(#0ff, #f0f, #ff0, #0f0, #0ff);
-            animation: neonDon 4s linear infinite;
-        }
-        @keyframes neonDon { to { transform: rotate(360deg); } }
-        .neon-ic {                     /* asıl içerik, ışığın üstünde */
-            position: relative; background: rgba(15, 12, 41, 0.88);
-            backdrop-filter: blur(8px);
-            border-radius: 14px; padding: 20px; color: #e8e8ff;
-        }
-        .neon-ic h4, .neon-ic h5 { color: #0ff; text-shadow: 0 0 8px #0ff; }
-        .neon-ic summary { color: #f0f; cursor: pointer; }
-        .neon-ic pre { color: #ccc; }
-        .form-control { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid #0ff; }
-        .form-control:focus { background: rgba(255,255,255,0.12); color: #fff; box-shadow: 0 0 10px #0ff; border-color: #0ff; }
-        .form-control::file-selector-button { background: #302b63; color: #0ff; border: none; }
-        .btn-primary { background: linear-gradient(90deg, #f0f, #0ff); border: none; color: #0f0c29; font-weight: bold; box-shadow: 0 0 12px #f0f; }
-        .btn-primary:hover { box-shadow: 0 0 20px #0ff; color: #0f0c29; }
-
-        /* ---------- 5) Giriş animasyonu: aşağıdan kayarak gelme ---------- */
-        .giris { opacity: 0; transform: translateY(40px); animation: girisAnim 0.7s ease forwards; }
-        @keyframes girisAnim { to { opacity: 1; transform: translateY(0); } }
-
-        /* ---------- 6) Tıklayınca dönen 3D flashcard ---------- */
-        .flashcard { perspective: 1000px; height: 180px; cursor: pointer; }
-        .flashcard-ic {
-            position: relative; width: 100%; height: 100%;
-            transition: transform 0.7s;
-            transform-style: preserve-3d;
-        }
-        .flashcard:hover .flashcard-ic { transform: translateY(-6px); }
-        .flashcard.dondu .flashcard-ic { transform: rotateY(180deg); }
-        .yuz {
-            position: absolute; inset: 0;
-            backface-visibility: hidden;
-            border-radius: 16px; padding: 20px;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center; text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-            overflow: auto;
-        }
-        .yuz.on-yuz   { background: rgba(15, 12, 41, 0.9); color: #e8e8ff; border: 2px solid #0ff; box-shadow: 0 0 15px rgba(0,255,255,0.4); }
-        .yuz.arka-yuz {
-            background: linear-gradient(135deg, #11998e, #38ef7d); color: white;
-            transform: rotateY(180deg); font-size: 1.7rem; font-weight: bold;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.3);
-        }
-        .ipucu { font-size: 0.8rem; color: #0ff; margin-top: 10px; }
-
-        /* ---------- 7) Konfeti parçaları ---------- */
-        .konfeti {
-            position: fixed; width: 10px; height: 14px; z-index: 9999;
-            pointer-events: none; border-radius: 2px;
-        }
-
-        /* ---------- 8) Quiz ---------- */
-        .skor { color: #ff0; font-weight: bold; }
-        .quiz-soru { font-size: 1.2rem; margin-bottom: 16px; }
-        .sik {
-            display: block; width: 100%; text-align: left; margin-bottom: 8px;
-            background: rgba(255,255,255,0.06); color: #e8e8ff;
-            border: 1px solid rgba(0,255,255,0.5); border-radius: 10px; padding: 10px 14px;
-            transition: all 0.2s;
-        }
-        .sik:hover:not(:disabled) { background: rgba(0,255,255,0.15); box-shadow: 0 0 10px #0ff; transform: translateX(4px); }
-        .sik.dogru  { background: #11998e; border-color: #38ef7d; box-shadow: 0 0 12px #38ef7d; color: #fff; }
-        .sik.yanlis { background: #8e1131; border-color: #ff3d6e; box-shadow: 0 0 12px #ff3d6e; color: #fff;
-                      animation: titre 0.4s; }
-        @keyframes titre { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-        .btn-neon { background: transparent; color: #0ff; border: 1px solid #0ff; }
-        .btn-neon:hover { background: #0ff; color: #0f0c29; box-shadow: 0 0 12px #0ff; }
-
-        /* ---------- 9) Önem çubukları ve soru-cevap ---------- */
-        .cubuk { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
-        .cubuk div { height: 100%; background: linear-gradient(90deg, #f0f, #0ff); box-shadow: 0 0 8px #0ff;
-                     animation: dol 1.2s ease; }
-        @keyframes dol { from { width: 0; } }
-        .cevap-kart { border-left: 3px solid #0ff; background: rgba(0,255,255,0.06);
-                      padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; }
-        .cevap-kart mark { background: rgba(255,0,255,0.35); color: #fff; padding: 0 2px; }
-        .neon-ic label { cursor: pointer; }
-    </style>
+    <link href="{{ url_for('static', filename='ozetlab.css') }}" rel="stylesheet">
 </head>
 <body>
 
@@ -153,8 +12,14 @@
 
 <div class="container py-4 pb-5">
 
+  {% include "_ust_menu.html" %}
+
   <!-- Başlık -->
-  <div class="d-flex align-items-center gap-4 mb-4 text-white giris">
+  <!-- pdf_acik: PDF yüklendiyse ya da adres /?mod=pdf ise True olur -->
+  {% set pdf_acik = metin or hata or request.args.get("mod") == "pdf" %}
+  <!-- Sayfa boşken (seçim ekranı) başlık büyük ve alt alta: "hero" sınıfı.
+       Sonuçlar gelince küçük hâline döner ki sonuçlara yer kalsın. -->
+  <div class="baslik-alani {% if not pdf_acik %}hero{% endif %} d-flex align-items-center justify-content-center gap-4 mb-4 text-white giris">
     <div class="sahne">
       <div class="kup">
         <div class="on">📚</div><div class="arka">✏️</div>
@@ -164,12 +29,42 @@
     </div>
     <div>
       <h1 class="logo">ÖzetLab</h1>
-      <small>PDF yükle, özetini oku, kendini test et</small>
+      <small class="slogan">PDF yükle ya da konu yaz, özetini oku, kendini test et</small>
     </div>
   </div>
 
-  <!-- PDF yükleme -->
-  <div class="neon egilen mb-4 giris">
+  <!-- Önce seçim: PDF mi, konu başlığı mı? İki kart yan yana. -->
+  <!-- Sonuç varsa (PDF yüklendiyse) ya da adres /?mod=pdf ise doğrudan PDF formu açık gelir. -->
+  <div class="row g-4 mb-4 giris justify-content-center" id="secim">
+    <div class="col-md-5 col-sm-6">
+      <button type="button" class="secim-kart {% if pdf_acik %}secili{% endif %}" data-hedef="pdf-paneli">
+        <div class="secim-ikon">📄</div>
+        <div class="secim-baslik">PDF'ten çalış</div>
+        <div class="secim-aciklama">Ders notunu veya çıkmış sınav sorularını yükle; özet, quiz ve önemli konuları çıkarayım.</div>
+      </button>
+    </div>
+    <div class="col-md-5 col-sm-6">
+      <button type="button" class="secim-kart" data-hedef="konu-paneli">
+        <div class="secim-ikon">🔎</div>
+        <div class="secim-baslik">Konu başlığından doküman</div>
+        <div class="secim-aciklama">Sadece konunun adını yaz; Vikipedi'den okuyup bölüm bölüm çalışma dokümanı hazırlayayım.</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Konu başlığı formu (konu kartına tıklanınca açılır) -->
+  <div class="neon mb-4 panel d-none" id="konu-paneli">
+    <div class="neon-ic">
+      <h5>🔎 Konu başlığı</h5>
+      <form method="GET" action="{{ url_for('konu_sayfasi') }}" class="d-flex gap-2">
+        <input name="q" class="form-control" placeholder="Örn: Fotosentez, Osmanlı Devleti'nin kuruluşu, Newton'un hareket yasaları" required>
+        <button class="btn btn-primary text-nowrap">Doküman oluştur</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PDF yükleme (PDF kartına tıklanınca açılır) -->
+  <div class="neon egilen mb-4 panel {% if not pdf_acik %}d-none{% endif %}" id="pdf-paneli">
     <div class="neon-ic">
       <h5>📄 PDF yükle</h5>
       <form method="POST" enctype="multipart/form-data">
@@ -183,6 +78,72 @@
       {% if hata %}<div class="alert alert-danger mt-3 mb-0">{{ hata }}</div>{% endif %}
     </div>
   </div>
+
+  {% if not metin %}
+  <!-- ================= ANA SAYFA EKLERİ (sonuç yokken görünür) ================= -->
+
+  <!-- İstatistik şeridi: giriş yaptıysa kendi sayıları, yapmadıysa davet -->
+  {% if istatistik %}
+  <div class="row g-3 mb-4 giris">
+    <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ istatistik.puan }}</div><div>⭐ puan</div></div></div>
+    <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ istatistik.sira }}.</div><div>🏆 sıralama</div></div></div>
+    <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ istatistik.cozulen }}</div><div>✅ çözülen soru · %{{ istatistik.basari }} doğru</div></div></div>
+    <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ istatistik.konu_sayisi }}</div><div>📚 çalışılan konu</div></div></div>
+  </div>
+  {% else %}
+  <div class="davet giris mb-4">
+    🏆 <b>Yarışmaya katıl!</b> Giriş yap, soruları çöz, puan topla ve skor tablosunda ilk 3'e gir.
+    <a href="{{ url_for('giris') }}" class="btn btn-primary btn-sm ms-2">Giriş yap</a>
+  </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <!-- Günün bilgisi: teknoloji / yapay zekâ (gunun_bilgisi.py'deki listeden) -->
+    <div class="col-md-{{ '6' if son_konular else '12' }} giris">
+      <div class="gunun-konusu">
+        <div class="ipucu mt-0">🤖 GÜNÜN TEKNOLOJİ BİLGİSİ</div>
+        <div class="gk-baslik">{{ gunun_bilgisi.baslik }}</div>
+        <p class="gk-alt mb-2">{{ gunun_bilgisi.metin }}</p>
+        <a class="btn btn-sm btn-neon" href="{{ url_for('konu_sayfasi', q=gunun_bilgisi.konu) }}">📖 {{ gunun_bilgisi.konu }} hakkında çalışma dokümanı ➜</a>
+      </div>
+    </div>
+    <!-- Son çalıştıkların -->
+    {% if son_konular %}
+    <div class="col-md-6 giris">
+      <div class="son-konular">
+        <div class="ipucu mt-0 mb-2">🕘 SON ÇALIŞTIKLARIN</div>
+        {% for k in son_konular %}
+        <a class="btn btn-sm btn-neon m-1" href="{{ url_for('konu_sayfasi', q=k) }}">{{ k }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Skor tablosunun ilk 3'ü -->
+  {% if podyum %}
+  <div class="neon mb-4 giris">
+    <div class="neon-ic">
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">🏆 Liderler</h4>
+        <a href="{{ url_for('yarisma.skor') }}" class="btn btn-sm btn-neon">Tüm skor tablosu ➜</a>
+      </div>
+      {% include "_podyum.html" %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Nasıl çalışır: 3 adım -->
+  <h4 class="text-white text-center mb-3 giris">Nasıl çalışır?</h4>
+  <div class="row g-3 mb-5">
+    <div class="col-md-4 giris"><div class="adim-kart"><div class="adim-no">1</div><div class="adim-ikon">📥</div>
+      <b>PDF yükle ya da konu yaz</b><p>Ders notunu, çıkmış soruları yükle veya sadece konunun adını yaz.</p></div></div>
+    <div class="col-md-4 giris"><div class="adim-kart"><div class="adim-no">2</div><div class="adim-ikon">⚙️</div>
+      <b>Site hazırlasın</b><p>Özet, anahtar kavramlar, önemli konular ve soru-cevap otomatik çıkar.</p></div></div>
+    <div class="col-md-4 giris"><div class="adim-kart"><div class="adim-no">3</div><div class="adim-ikon">🎯</div>
+      <b>Çöz, puan topla</b><p>Quiz ve flashcard'larla kendini test et, yanlışlarını tekrar et, liderliğe yüksel.</p></div></div>
+  </div>
+  {% endif %}
 
   {% if onem or cikmis %}
   <!-- Önemli konular -->
@@ -278,232 +239,32 @@
   </div>
   {% endif %}
 
+  <!-- Alt bilgi -->
+  <footer class="alt-bilgi">
+    ÖzetLab · Yapay zekâ kullanmaz, tamamen ücretsizdir 💜 ·
+    <a href="https://github.com/mirac-tech/ders-calisma-sitesi" target="_blank">GitHub</a> ·
+    Konu dokümanları Vikipedi'den (CC BY-SA)
+  </footer>
 </div>
 
 <script>
-  // ---------- Giriş animasyonu: her öğe biraz daha geç gelsin (sırayla) ----------
-  document.querySelectorAll(".giris").forEach(function (oge, i) {
-    oge.style.animationDelay = (i * 0.12) + "s";
-  });
-
-  // ---------- Flashcard: tıklayınca dön, ilk açılışta konfeti patlat ----------
-  document.querySelectorAll(".flashcard").forEach(function (kart) {
-    kart.addEventListener("click", function (e) {
-      kart.classList.toggle("dondu");
-      if (kart.classList.contains("dondu")) {
-        konfetiPatlat(e.clientX, e.clientY);
-      }
-    });
-  });
-
-  // ---------- Eğilen kartlar: fare nerede ise o yöne eğil ----------
-  document.querySelectorAll(".egilen").forEach(function (kart) {
-    kart.addEventListener("mousemove", function (e) {
-      var r = kart.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      kart.style.transform = "perspective(900px) rotateY(" + (x * 8) + "deg) rotateX(" + (-y * 8) + "deg)";
-    });
-    kart.addEventListener("mouseleave", function () { kart.style.transform = ""; });
-  });
-
-  // ---------- Quiz ----------
   // Python'dan gelen soru listesi. tojson filtresi Python listesini JavaScript dizisine çevirir.
   var SORULAR = {{ sorular|tojson }};
-  var tur = [];          // bu turda sorulacak sorular
-  var sira = 0;          // şu an kaçıncı sorudayız
-  var dogruSayisi = 0;
-  var yanlislar = [];    // yanlış yapılan sorular (sonra tekrar sorulacak)
-
-  function quizBaslat(liste) {
-    tur = liste.slice();              // listenin kopyası
-    tur.sort(function () { return Math.random() - 0.5; });   // karıştır
-    sira = 0; dogruSayisi = 0; yanlislar = [];
-    soruGoster();
-  }
-
-  function skoruGuncelle() {
-    document.getElementById("quiz-skor").innerHTML = "✅ " + dogruSayisi + " &nbsp; ❌ " + yanlislar.length;
-    document.getElementById("quiz-ilerleme").style.width = (sira / tur.length * 100) + "%";
-  }
-
-  function soruGoster() {
-    skoruGuncelle();
-    if (sira >= tur.length) { sonucGoster(); return; }
-    var s = tur[sira];
-    var alan = document.getElementById("quiz-alan");
-    alan.innerHTML = "";
-
-    var baslik = document.createElement("div");
-    baslik.className = "ipucu mb-1";
-    baslik.textContent = "Soru " + (sira + 1) + " / " + tur.length;
-    alan.appendChild(baslik);
-
-    var soru = document.createElement("div");
-    soru.className = "quiz-soru";
-    soru.textContent = s.soru;        // textContent: metni güvenli şekilde yazar
-    alan.appendChild(soru);
-
-    s.secenekler.forEach(function (secenek) {
-      var btn = document.createElement("button");
-      btn.className = "sik";
-      btn.textContent = secenek;
-      btn.onclick = function (e) { cevapla(btn, secenek, s, e); };
-      alan.appendChild(btn);
-    });
-  }
-
-  function cevapla(btn, secilen, s, e) {
-    // Bütün şıkları kilitle, doğru olanı yeşil yap
-    document.querySelectorAll("#quiz-alan .sik").forEach(function (b) {
-      b.disabled = true;
-      if (b.textContent === s.cevap) b.classList.add("dogru");
-    });
-    if (secilen === s.cevap) {
-      dogruSayisi++;
-      konfetiPatlat(e.clientX, e.clientY);
-    } else {
-      btn.classList.add("yanlis");
-      yanlislar.push(s);              // tekrar sormak için sakla
-    }
-    sira++;
-    skoruGuncelle();
-
-    var ileri = document.createElement("button");
-    ileri.className = "btn btn-primary mt-2";
-    ileri.textContent = sira < tur.length ? "Sonraki soru ➜" : "Sonucu gör";
-    ileri.onclick = soruGoster;
-    document.getElementById("quiz-alan").appendChild(ileri);
-  }
-
-  function sonucGoster() {
-    var alan = document.getElementById("quiz-alan");
-    var yuzde = Math.round(dogruSayisi / tur.length * 100);
-    alan.innerHTML =
-      '<div class="text-center py-3">' +
-      '<div style="font-size:3rem">' + (yuzde === 100 ? "🏆" : yuzde >= 50 ? "👏" : "💪") + '</div>' +
-      '<h3 class="logo" style="font-size:2rem">' + dogruSayisi + " / " + tur.length + " doğru</h3>" +
-      '<p>' + (yanlislar.length ? yanlislar.length + " soruyu yanlış yaptın. Onları tekrar çözelim mi?" : "Hepsi doğru, harika!") + "</p>" +
-      '<div id="sonuc-butonlar" class="d-flex gap-2 justify-content-center"></div></div>';
-
-    var butonlar = document.getElementById("sonuc-butonlar");
-    if (yanlislar.length) {
-      var tekrar = document.createElement("button");
-      tekrar.className = "btn btn-primary";
-      tekrar.textContent = "🔁 Yanlışları tekrar sor (" + yanlislar.length + ")";
-      var eskiYanlislar = yanlislar;
-      tekrar.onclick = function () { quizBaslat(eskiYanlislar); };
-      butonlar.appendChild(tekrar);
-    }
-    var bastan = document.createElement("button");
-    bastan.className = "btn btn-neon";
-    bastan.textContent = "Baştan başla";
-    bastan.onclick = function () { quizBaslat(SORULAR); };
-    butonlar.appendChild(bastan);
-    if (yuzde === 100) konfetiPatlat(innerWidth / 2, innerHeight / 2);
-  }
-
-  if (SORULAR.length) quizBaslat(SORULAR);
-
-  // ---------- Soru-cevap ----------
-  // Sayfa yenilenmeden soruyu sunucuya (/sor) gönderiyoruz: buna "fetch" denir.
-  var soruFormu = document.getElementById("soru-formu");
-  if (soruFormu) {
-    soruFormu.addEventListener("submit", function (e) {
-      e.preventDefault();                       // formun sayfayı yenilemesini engelle
-      var soru = document.getElementById("soru-kutusu").value;
-      var alan = document.getElementById("cevap-alan");
-      alan.textContent = "Aranıyor...";
-      fetch("/sor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ soru: soru })
-      })
-        .then(function (cevap) { return cevap.json(); })
-        .then(function (veri) {
-          alan.innerHTML = "";
-          if (veri.hata) { alan.textContent = veri.hata; return; }
-          if (!veri.cevaplar.length) { alan.textContent = "Bu soruyla ilgili bir bölüm bulamadım 😕"; return; }
-          // Sorudaki kelimelerin ilk 5 harfini bul, paragrafta bunlarla başlayan kelimeleri vurgula
-          var kokler = soru.toLocaleLowerCase("tr").match(/[a-zçğıöşü]{4,}/g) || [];
-          kokler = kokler.map(function (k) { return k.slice(0, 5); });
-          veri.cevaplar.forEach(function (c, i) {
-            var kart = document.createElement("div");
-            kart.className = "cevap-kart";
-            var baslik = document.createElement("div");
-            baslik.className = "ipucu mt-0 mb-1";
-            baslik.textContent = (i === 0 ? "🎯 En alakalı bölüm" : "Diğer ilgili bölüm") + " · benzerlik %" + c.puan;
-            kart.appendChild(baslik);
-            c.paragraf.split(/(\s+)/).forEach(function (kelime) {
-              var kucuk = kelime.toLocaleLowerCase("tr");
-              var vurgula = kokler.some(function (k) { return kucuk.startsWith(k); });
-              var parca = document.createElement(vurgula ? "mark" : "span");
-              parca.textContent = kelime;
-              kart.appendChild(parca);
-            });
-            alan.appendChild(kart);
-          });
-        });
-    });
-  }
-
-  // ---------- Konfeti ----------
-  function konfetiPatlat(x, y) {
-    var renkler = ["#0ff", "#f0f", "#ff0", "#0f0", "#f80", "#fff"];
-    for (var i = 0; i < 40; i++) {
-      var p = document.createElement("div");
-      p.className = "konfeti";
-      p.style.background = renkler[i % renkler.length];
-      p.style.left = x + "px";
-      p.style.top = y + "px";
-      document.body.appendChild(p);
-      var aci = Math.random() * Math.PI * 2;
-      var hiz = 100 + Math.random() * 200;
-      p.animate([
-        { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-        { transform: "translate(" + Math.cos(aci) * hiz + "px," + (Math.sin(aci) * hiz + 250) + "px) rotate(" + (Math.random() * 720) + "deg)", opacity: 0 }
-      ], { duration: 1200 + Math.random() * 600, easing: "cubic-bezier(.2,.8,.4,1)" });
-      setTimeout(function (el) { el.remove(); }, 1900, p);
-    }
-  }
-
-  // ---------- Uçuşan parçacıklar (fareye yakın olanlar birbirine çizgiyle bağlanır) ----------
-  var tuval = document.getElementById("parcaciklar");
-  var ctx = tuval.getContext("2d");
-  var noktalar = [];
-  var fare = { x: -1000, y: -1000 };
-
-  function boyutla() { tuval.width = innerWidth; tuval.height = innerHeight; }
-  boyutla();
-  addEventListener("resize", boyutla);
-  addEventListener("mousemove", function (e) { fare.x = e.clientX; fare.y = e.clientY; });
-
-  for (var i = 0; i < 80; i++) {
-    noktalar.push({
-      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-      vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6
-    });
-  }
-
-  function ciz() {
-    ctx.clearRect(0, 0, tuval.width, tuval.height);
-    noktalar.forEach(function (n) {
-      n.x += n.vx; n.y += n.vy;
-      if (n.x < 0 || n.x > tuval.width)  n.vx *= -1;
-      if (n.y < 0 || n.y > tuval.height) n.vy *= -1;
-
-      var dx = n.x - fare.x, dy = n.y - fare.y;
-      var uzaklik = Math.sqrt(dx * dx + dy * dy);
-      if (uzaklik < 150) {                 // fareye yakınsa çizgi çek
-        ctx.strokeStyle = "rgba(0,255,255," + (1 - uzaklik / 150) + ")";
-        ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(fare.x, fare.y); ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(255,255,255,0.7)";
-      ctx.beginPath(); ctx.arc(n.x, n.y, 2, 0, Math.PI * 2); ctx.fill();
-    });
-    requestAnimationFrame(ciz);
-  }
-  ciz();
 </script>
+<script>
+  // Seçim kartları: tıklanan kartın formunu göster, diğerini gizle
+  document.querySelectorAll(".secim-kart").forEach(function (kart) {
+    kart.addEventListener("click", function () {
+      document.querySelectorAll(".secim-kart").forEach(function (k) { k.classList.remove("secili"); });
+      document.querySelectorAll(".panel").forEach(function (p) { p.classList.add("d-none"); });
+      kart.classList.add("secili");
+      var panel = document.getElementById(kart.dataset.hedef);
+      panel.classList.remove("d-none");
+      var kutu = panel.querySelector("input[name=q]");
+      if (kutu) kutu.focus();                // konu kutusuna imleci koy
+    });
+  });
+</script>
+<script src="{{ url_for('static', filename='ozetlab.js') }}"></script>
 </body>
 </html>

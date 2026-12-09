@@ -1,0 +1,76 @@
+{% set sayfa_basligi = "Düello" %}
+{% include "_sayfa_ust.html" %}
+{% set a = skorlar[d.davet_eden] %}{% set b = skorlar[d.rakip] %}
+{% set n = d.soru_idler|length %}
+
+<a href="{{ url_for('topluluk.duello_listesi') }}" class="text-info">← Düellolar</a>
+<h2 class="text-center text-white my-3 giris">⚔️ {{ d.konu }}</h2>
+
+<!-- Skor tabelası -->
+<div class="duello-tabela giris mb-4">
+  <div class="duello-oyuncu {{ 'kazanan' if d.kazanan == d.davet_eden }}">
+    <div class="profil-avatar">{{ d.davet_eden_avatar }}</div>
+    <b>{{ d.davet_eden_adi }}</b>
+    <div class="sayi">{{ a.puan if (d.durum == "bitti" or oynadim) else "?" }}</div>
+    <small>{{ a.cevap }}/{{ n }} soru</small>
+  </div>
+  <div class="duello-vs">VS</div>
+  <div class="duello-oyuncu {{ 'kazanan' if d.kazanan == d.rakip }}">
+    <div class="profil-avatar">{{ d.rakip_avatar }}</div>
+    <b>{{ d.rakip_adi }}</b>
+    <div class="sayi">{{ b.puan if (d.durum == "bitti" or oynadim) else "?" }}</div>
+    <small>{{ b.cevap }}/{{ n }} soru</small>
+  </div>
+</div>
+
+{% if d.durum == "bitti" %}
+  <div class="text-center text-white giris">
+    {% if d.kazanan == kullanici.id %}<h3>🏆 Kazandın! +30 bonus puan</h3>
+    {% elif d.kazanan %}<h3>💪 Bu sefer olmadı. Rövanş?</h3>
+    {% else %}<h3>🤝 Berabere!</h3>{% endif %}
+  </div>
+{% elif d.durum == "reddedildi" %}
+  <p class="text-center text-white">Bu düello reddedildi.</p>
+{% elif oynadim %}
+  <p class="text-center text-white">Sen bitirdin ✅ Rakibin bitirince sonuç burada görünecek. (Puanını rakibin de bitirince görebilir.)</p>
+{% else %}
+  <div class="neon mb-4 giris">
+    <div class="neon-ic">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="mb-0">Sorular</h4>
+        <span id="quiz-skor" class="skor">✅ 0 &nbsp; ❌ 0</span>
+      </div>
+      <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.1);">
+        <div id="quiz-ilerleme" class="progress-bar" style="width: 0%; background: linear-gradient(90deg, #f0f, #0ff);"></div>
+      </div>
+      <div id="quiz-alan">
+        <div class="text-center py-3">
+          <p>{{ n }} soru · her soru için 20 saniye · <b>tek hakkın var</b>, hızlı cevap = daha çok puan.</p>
+          <button class="btn btn-primary btn-lg" id="basla">Başla ⚔️</button>
+          {% if d.rakip == kullanici.id %}
+          <form method="POST" action="{{ url_for('topluluk.duello_reddet', duello_id=d.id) }}" class="mt-2">
+            <button class="btn btn-link text-secondary btn-sm">Daveti reddet</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+</div>
+<script>
+  var SORULAR = {{ sorular|tojson }};   // cevaplar bu listede YOK
+  var QUIZ_AYAR = {
+    sureli: true, otomatik: false, tekrarYok: true,
+    cevapAdresi: "{{ url_for('topluluk.duello_cevap', duello_id=d.id) }}",
+    bitince: function () { setTimeout(function () { location.reload(); }, 2500); }
+  };
+</script>
+<script src="{{ url_for('static', filename='ozetlab.js') }}"></script>
+<script>
+  var basla = document.getElementById("basla");
+  if (basla) basla.onclick = function () { quizBaslat(SORULAR); };
+</script>
+</body>
+</html>

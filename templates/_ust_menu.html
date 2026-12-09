@@ -1,0 +1,21 @@
+{# Bütün sayfaların üstündeki menü. Başka sayfalara {% include "_ust_menu.html" %} ile eklenir. #}
+{# "kullanici" ve "okunmamis" değişkenleri app.py'deki sablonlara_ekle() fonksiyonundan geliyor. #}
+<nav class="ust-menu">
+  <a href="{{ url_for('ana_sayfa') }}">🏠 Ana sayfa</a>
+  <a href="{{ url_for('yarisma.yarisma_listesi') }}">🎯 Yarışma</a>
+  <a href="{{ url_for('yarisma.skor') }}">🏆 Skor</a>
+  <a href="{{ url_for('topluluk.forum') }}">💬 Forum</a>
+  {% if kullanici %}
+    <a href="{{ url_for('topluluk.duello_listesi') }}">⚔️ Düello{% if bekleyen_duello %} <span class="sayi-rozet">{{ bekleyen_duello }}</span>{% endif %}</a>
+    <a href="{{ url_for('topluluk.mesajlar') }}">✉️ Mesajlar{% if okunmamis %} <span class="sayi-rozet">{{ okunmamis }}</span>{% endif %}</a>
+    {% if kullanici.admin %}<a href="{{ url_for('yarisma.admin') }}">🛠️ Admin</a>{% endif %}
+    <a href="{{ url_for('yarisma.profil', kullanici_adi=kullanici.kullanici_adi) }}" class="kullanici-rozet">{{ kullanici.avatar }} {{ kullanici.kullanici_adi }}</a>
+    <a href="{{ url_for('cikis') }}">Çıkış</a>
+  {% else %}
+    <a href="{{ url_for('giris') }}" class="giris-btn">Giriş yap</a>
+  {% endif %}
+</nav>
+{# Sunucudan gelen kısa bildirimler ("Soru eklendi" gibi). flash() ile gönderilir. #}
+{% with bildirimler = get_flashed_messages() %}
+  {% for b in bildirimler %}<div class="alert alert-info py-2">{{ b }}</div>{% endfor %}
+{% endwith %}

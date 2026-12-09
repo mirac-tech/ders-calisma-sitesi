@@ -1,0 +1,25 @@
+{% set sayfa_basligi = "Yarışma" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-2 giris">🎯 Yarışma soruları</h2>
+<p class="text-center ipucu mt-0 mb-4 giris">Bu soruları site yöneticisi hazırladı. Çöz, puan topla, skor tablosunda yüksel!
+  Süreli modda hızlı cevaplarsan ⚡ hız bonusu kazanırsın.</p>
+
+{% if konular %}
+<div class="row g-3">
+  {% for k in konular %}
+  <div class="col-md-4 giris">
+    <a class="secim-kart d-block text-decoration-none" href="{{ url_for('yarisma.yarisma_quiz', konu=k.konu) }}">
+      <div class="secim-ikon">🎯</div>
+      <div class="secim-baslik">{{ k.konu }}</div>
+      <div class="secim-aciklama">{{ k.sayi }} soru · toplam {{ k.toplam }} puan</div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-center text-white">Henüz yarışma sorusu yok.
+  {% if kullanici and kullanici.admin %}<a href="{{ url_for('yarisma.admin') }}#sorular">Admin panelinden soru ekle ➜</a>{% endif %}</p>
+{% endif %}
+
+{% include "_sayfa_alt.html" %}

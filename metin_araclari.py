@@ -5,6 +5,8 @@ fonksiyonları kullanır. Böylece aynı kodu her yerde tekrar yazmayız.
 """
 import re
 
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
 # Anlam taşımayan, çok sık geçen kelimeler (bunları soru/konu olarak seçmeyiz)
 YASAKLI = {
     "acaba", "ama", "ancak", "artık", "aslında", "az", "bana", "bazen", "bazı",
@@ -33,7 +35,13 @@ YASAKLI = {
     "notu", "notları", "bölüm", "konu", "sayfa", "vize", "final", "sınav", "sınavı",
     "hangi", "görevi", "görevleri", "arasındaki", "farkları", "farkı", "özellikleri",
     "özelliği", "ortak", "demektir", "anlatınız", "karşılaştırınız", "tanımlayınız",
+    # Vikipedi makalelerinde çok geçen ama kavram olmayan kelimeler
+    "yılında", "yılı", "yıllarda", "yılları", "gerçekleşir", "sağlar", "kullanılır",
+    "kullanılarak", "bağlıdır", "açığa", "çıkan", "olarak", "olmuştur", "vardır",
 }
+# Konu Vikipedi'nin İngilizcesinden gelirse diye İngilizce gereksiz kelimeleri de ekle
+# ('the', 'which', 'also' ...). scikit-learn bu listeyi hazır veriyor.
+YASAKLI |= ENGLISH_STOP_WORDS
 
 
 def kucult(metin):

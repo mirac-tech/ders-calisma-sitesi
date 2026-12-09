@@ -1,0 +1,27 @@
+{% set sayfa_basligi = diger.kullanici_adi %}
+{% include "_sayfa_ust.html" %}
+
+<a href="{{ url_for('topluluk.mesajlar') }}" class="text-info">← Mesajlar</a>
+<h3 class="text-white my-3">
+  <a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=diger.kullanici_adi) }}">{{ diger.avatar }} {{ diger.kullanici_adi }}</a>
+</h3>
+
+<div class="sohbet-kutusu neon-ic mb-3">
+  {% for m in mesajlar %}
+  <div class="balon {{ 'benim' if m.gonderen_id == kullanici.id else 'onun' }}" {% if loop.last %}id="son"{% endif %}>
+    <div style="white-space: pre-line;">{{ m.metin }}</div>
+    <small class="balon-saat">{{ m.tarih[11:16] }}
+      {% if m.gonderen_id != kullanici.id %}{% set tur = "mesaj" %}{% set icerik_id = m.id %}{% include "_icerik_araclari.html" %}{% endif %}
+    </small>
+  </div>
+  {% else %}
+  <p class="text-center ipucu">İlk mesajı sen yaz 👋</p>
+  {% endfor %}
+</div>
+
+<form method="POST" class="d-flex gap-2">
+  <textarea name="metin" class="form-control" rows="2" maxlength="2000" placeholder="Mesajın..." required autofocus></textarea>
+  <button class="btn btn-primary">Gönder</button>
+</form>
+
+{% include "_sayfa_alt.html" %}

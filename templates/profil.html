@@ -1,0 +1,96 @@
+{% set sayfa_basligi = profil.kullanici_adi %}
+{% include "_sayfa_ust.html" %}
+{% set benim = kullanici and kullanici.id == profil.id %}
+
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <div class="d-flex flex-wrap align-items-center gap-4">
+      <div class="profil-avatar">{{ profil.avatar }}</div>
+      <div class="flex-grow-1">
+        <h2 class="dok-baslik">{{ profil.kullanici_adi }}{% if profil.admin %} <span class="badge bg-info text-dark fs-6 align-middle">admin</span>{% endif %}</h2>
+        <div class="dok-bilgi">Üyelik: {{ profil.kayit_tarihi[:10] }} · 👥 {{ arkadas_sayisi }} arkadaş</div>
+        {% if profil.hakkinda %}<p class="mt-2 mb-0" style="white-space: pre-line;">{{ profil.hakkinda }}</p>{% endif %}
+      </div>
+      {% if kullanici and not benim %}
+      <div class="d-flex flex-column gap-2">
+        {# Arkadaşlık durumuna göre farklı butonlar (Instagram'daki gibi) #}
+        {% set ark_adres = url_for('topluluk.arkadaslik', kullanici_adi=profil.kullanici_adi, islem='__') %}
+        {% if arkadaslik == "arkadas" %}
+          <a class="btn btn-primary" href="{{ url_for('topluluk.sohbet_sayfasi', kullanici_adi=profil.kullanici_adi) }}">✉️ Mesaj gönder</a>
+          <form method="POST" action="{{ ark_adres.replace('__', 'sil') }}" onsubmit="return confirm('Arkadaşlıktan çıkarılsın mı?')">
+            <button class="btn btn-sm btn-link text-secondary w-100">Arkadaşlıktan çıkar</button>
+          </form>
+        {% elif arkadaslik == "gonderdim" %}
+          <form method="POST" action="{{ ark_adres.replace('__', 'sil') }}">
+            <button class="btn btn-neon w-100">⏳ İstek gönderildi (geri al)</button>
+          </form>
+        {% elif arkadaslik == "geldi" %}
+          <div class="ipucu mt-0">{{ profil.kullanici_adi }} sana arkadaşlık isteği gönderdi</div>
+          <div class="d-flex gap-2">
+            <form method="POST" action="{{ ark_adres.replace('__', 'kabul') }}"><button class="btn btn-primary">✅ Kabul et</button></form>
+            <form method="POST" action="{{ ark_adres.replace('__', 'sil') }}"><button class="btn btn-neon">Reddet</button></form>
+          </div>
+        {% else %}
+          <form method="POST" action="{{ ark_adres.replace('__', 'gonder') }}">
+            <button class="btn btn-primary w-100">➕ Arkadaş ekle</button>
+          </form>
+        {% endif %}
+        <a class="btn btn-neon" href="{{ url_for('topluluk.duello_listesi', rakip=profil.kullanici_adi) }}">⚔️ Düelloya davet et</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4 giris">
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ ist.puan }}</div><div>⭐ toplam puan · {{ ist.sira }}.</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ ist.haftalik_puan }}</div><div>📅 bu hafta · {{ ist.haftalik_sira }}.</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ ist.cozulen }}</div><div>✅ çözülen · %{{ ist.basari }} doğru</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ ist.duello_galibiyet }}/{{ ist.duello_oynanan }}</div><div>⚔️ düello galibiyeti</div></div></div>
+</div>
+
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h4>🏅 Rozetler <small class="ipucu">{{ rozetler|selectattr("kazanildi")|list|length }} / {{ rozetler|length }}</small></h4>
+    <div class="row g-2">
+      {% for r in rozetler %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="rozet {{ 'kazanildi' if r.kazanildi else 'kilitli' }}" title="{{ r.aciklama }}">
+          <div class="rozet-ikon">{{ r.ikon if r.kazanildi else "🔒" }}</div>
+          <div><b>{{ r.ad }}</b><br><small>{{ r.aciklama }}</small></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if konular %}
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h4>📚 Çalıştığı konular ({{ konular|length }})</h4>
+    {% for k in konular %}<a class="btn btn-sm btn-neon m-1" href="{{ url_for('konu_sayfasi', q=k) }}">{{ k }}</a>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if benim %}
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h4>✏️ Profilini düzenle</h4>
+    <form method="POST" action="{{ url_for('yarisma.profil_guncelle') }}">
+      <label class="mb-1">Avatarını seç:</label>
+      <div class="avatar-secim mb-3">
+        {% for a in avatarlar %}
+        <label><input type="radio" name="avatar" value="{{ a }}" {% if a == profil.avatar %}checked{% endif %}><span>{{ a }}</span></label>
+        {% endfor %}
+      </div>
+      <label class="mb-1">Hakkında (en fazla 200 karakter):</label>
+      <textarea name="hakkinda" class="form-control mb-3" maxlength="200" rows="2">{{ profil.hakkinda }}</textarea>
+      <button class="btn btn-primary">Kaydet</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% include "_sayfa_alt.html" %}

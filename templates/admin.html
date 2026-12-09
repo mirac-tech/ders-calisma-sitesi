@@ -1,0 +1,109 @@
+{% set sayfa_basligi = "Admin" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-4 giris">🛠️ Admin paneli</h2>
+
+<div class="row g-3 mb-4 giris">
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ tablo|length }}</div><div>üye</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ tablo|sum(attribute="cozulen") }}</div><div>çözülen soru</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ ozel_sorular|length }}</div><div>yarışma sorusu</div></div></div>
+  <div class="col-6 col-md-3"><div class="istatistik-kutu"><div class="sayi">{{ sikayetler|length }}</div><div>🚩 şikayet</div></div></div>
+</div>
+
+<!-- Şikayetler -->
+{% if sikayetler %}
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h5>🚩 Şikayet edilen içerikler</h5>
+    {% for s in sikayetler %}
+    <div class="cevap-kart d-flex justify-content-between align-items-center gap-3">
+      <div>
+        <small class="ipucu mt-0">{{ {"konu": "Forum konusu", "yanit": "Forum yanıtı", "mesaj": "Özel mesaj"}[s.tur] }} · {{ s.sikayet_sayisi }} şikayet</small>
+        <div style="white-space: pre-line;">{{ s.metin or "(silinmiş)" }}</div>
+      </div>
+      <form method="POST" action="{{ url_for('topluluk.icerik_sil', tur=s.tur, icerik_id=s.icerik_id) }}">
+        <button class="btn btn-sm btn-danger">Sil</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Kullanıcılar -->
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h5>👥 Kullanıcılar</h5>
+    <div class="table-responsive">
+      <table class="table skor-tablo mb-0">
+        <thead><tr><th>#</th><th>Kullanıcı adı</th><th>E-posta</th><th>Kayıt</th>
+          <th class="text-end">Puan</th><th class="text-end">Çözülen</th><th class="text-end">Başarı</th>
+          <th class="text-end">Konu</th><th></th></tr></thead>
+        <tbody>
+        {% for s in tablo %}
+          <tr class="{{ 'yasakli-satir' if s.yasakli }}">
+            <td>{{ s.sira }}</td>
+            <td><a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=s.kullanici_adi) }}">{{ s.avatar }} {{ s.kullanici_adi }}</a>
+              {% if s.admin %} <span class="badge bg-info text-dark">admin</span>{% endif %}
+              {% if s.yasakli %} <span class="badge bg-danger">yasaklı</span>{% endif %}</td>
+            <td>{{ s.eposta }}</td>
+            <td><small>{{ s.kayit_tarihi }}</small></td>
+            <td class="text-end"><b>{{ s.puan }}</b></td>
+            <td class="text-end">{{ s.cozulen }}</td>
+            <td class="text-end">%{{ s.basari }}</td>
+            <td class="text-end">{{ s.konu_sayisi }}</td>
+            <td class="text-end">
+              {% if not s.admin %}
+              <form method="POST" action="{{ url_for('yarisma.yasak', kullanici_id=s.id) }}"
+                    onsubmit="return confirm('{{ s.kullanici_adi }} için emin misin?')">
+                <input type="hidden" name="yasakli" value="{{ 0 if s.yasakli else 1 }}">
+                <button class="btn btn-sm {{ 'btn-success' if s.yasakli else 'btn-outline-danger' }}">{{ "Yasağı kaldır" if s.yasakli else "Yasakla" }}</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Yarışma sorusu ekleme -->
+<div class="neon mb-4 giris" id="sorular">
+  <div class="neon-ic">
+    <h5>➕ Yarışma sorusu ekle</h5>
+    <p class="ipucu mt-0">Boşluğu ______ ile göster ya da normal bir soru yaz. Kullanıcılar sadece bu sorulardan puan kazanır.</p>
+    <form method="POST" action="{{ url_for('yarisma.soru_ekle') }}" class="row g-2">
+      <div class="col-md-8"><input name="konu" class="form-control" placeholder="Konu (ör. Biyoloji - Hücre)" list="konu-listesi" required>
+        <datalist id="konu-listesi">{% for k in ozel_sorular|map(attribute="konu")|unique %}<option value="{{ k }}">{% endfor %}</datalist></div>
+      <div class="col-md-4">
+        <select name="puan" class="form-control">
+          <option value="10">Kolay · 10 puan</option><option value="20" selected>Orta · 20 puan</option>
+          <option value="30">Zor · 30 puan</option><option value="50">Çok zor · 50 puan</option>
+        </select>
+      </div>
+      <div class="col-12"><textarea name="soru" class="form-control" rows="2" placeholder="Soru: Hücrenin enerji santrali ______ organelidir." required></textarea></div>
+      <div class="col-md-6"><input name="cevap" class="form-control border-success" placeholder="✅ Doğru cevap" required></div>
+      <div class="col-md-6"><input name="yanlis1" class="form-control" placeholder="❌ Yanlış şık 1" required></div>
+      <div class="col-md-6"><input name="yanlis2" class="form-control" placeholder="❌ Yanlış şık 2"></div>
+      <div class="col-md-6"><input name="yanlis3" class="form-control" placeholder="❌ Yanlış şık 3"></div>
+      <div class="col-12"><button class="btn btn-primary">Soruyu ekle</button></div>
+    </form>
+
+    {% if ozel_sorular %}
+    <h6 class="mt-4">Eklenen sorular ({{ ozel_sorular|length }})</h6>
+    {% for s in ozel_sorular %}
+    <div class="cevap-kart d-flex justify-content-between align-items-center gap-3">
+      <div><small class="ipucu mt-0">{{ s.konu }} · ⭐ {{ s.puan }}</small><div>{{ s.soru }}</div>
+        <small>✅ {{ s.cevap }} · ❌ {{ s.secenekler[1:]|join(", ") }}</small></div>
+      <form method="POST" action="{{ url_for('yarisma.soru_sil', soru_id=s.id) }}" onsubmit="return confirm('Soru silinsin mi?')">
+        <button class="btn btn-sm btn-outline-danger">Sil</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+</div>
+
+{% include "_sayfa_alt.html" %}

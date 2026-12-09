@@ -1,0 +1,46 @@
+{% set sayfa_basligi = "Giriş yap" %}
+{% include "_sayfa_ust.html" %}
+
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="neon giris">
+      <div class="neon-ic">
+        {% if adim == 1 %}
+          <h4>🔐 Giriş yap / Kaydol</h4>
+          <p class="ipucu mt-0">Şifre yok! E-postanı yaz, sana 6 haneli bir kod gönderelim.
+            İlk kez geliyorsan kod ekranında bir kullanıcı adı seçeceksin.</p>
+          <form method="POST">
+            <input type="hidden" name="adim" value="1">
+            <input type="email" name="eposta" value="{{ eposta }}" class="form-control mb-3"
+                   placeholder="ornek@gmail.com" required autofocus>
+            <button class="btn btn-primary w-100">📧 Kod gönder</button>
+          </form>
+        {% else %}
+          <h4>📬 Kodu gir</h4>
+          {% if bilgi %}<div class="alert alert-info py-2">{{ bilgi }}</div>{% endif %}
+          <p class="ipucu mt-0"><b>{{ eposta }}</b> adresine gelen 6 haneli kodu yaz. Kod 10 dakika geçerli.</p>
+          <form method="POST">
+            <input type="hidden" name="adim" value="2">
+            <input type="hidden" name="eposta" value="{{ eposta }}">
+            <input name="kod" class="form-control mb-3 kod-kutusu" placeholder="••••••" maxlength="6"
+                   inputmode="numeric" autocomplete="one-time-code" required autofocus>
+            {% if yeni_mi %}
+              <label class="mb-1">Yeni üyesin 🎉 Skor tablosunda görünecek kullanıcı adını seç:</label>
+              <input name="kullanici_adi" value="{{ kullanici_adi or '' }}" class="form-control mb-3"
+                     placeholder="ör. mirac_34" required>
+            {% endif %}
+            <button class="btn btn-primary w-100">Giriş yap</button>
+          </form>
+          <form method="POST" class="mt-2 text-center">
+            <input type="hidden" name="adim" value="1">
+            <input type="hidden" name="eposta" value="{{ eposta }}">
+            <button class="btn btn-link btn-sm text-info">Kod gelmedi mi? Tekrar gönder</button>
+          </form>
+        {% endif %}
+        {% if hata %}<div class="alert alert-danger mt-3 mb-0">{{ hata }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "_sayfa_alt.html" %}

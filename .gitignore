@@ -10,3 +10,7 @@ yuklemeler/
 
 # Kişisel deneme dosyası
 deneme.py
+
+# Veritabanı (kullanıcılar, puanlar) ve gizli ayarlar (Gmail uygulama şifresi)
+veritabani.db
+.env

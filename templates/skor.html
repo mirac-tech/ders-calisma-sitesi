@@ -1,0 +1,43 @@
+{% set sayfa_basligi = "Skor tablosu" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-3 giris">🏆 Skor tablosu</h2>
+
+<!-- Sekmeler: bu hafta / bütün zamanlar -->
+<div class="d-flex justify-content-center gap-2 mb-3 giris">
+  <a href="{{ url_for('yarisma.skor', donem='hafta') }}" class="btn {{ 'btn-primary' if haftalik else 'btn-neon' }}">📅 Bu hafta</a>
+  <a href="{{ url_for('yarisma.skor') }}" class="btn {{ 'btn-neon' if haftalik else 'btn-primary' }}">♾️ Bütün zamanlar</a>
+</div>
+{% if haftalik %}<p class="text-center ipucu mt-0">Haftalık tablo her pazartesi sıfırlanır.</p>{% endif %}
+
+{% if tablo %}
+  {# İlk 3 kişi kürsüde: ortada 1., solda 2., sağda 3. #}
+  {% include "_podyum.html" %}
+
+  <div class="neon giris">
+    <div class="neon-ic">
+      <table class="table skor-tablo mb-0">
+        <thead><tr><th>#</th><th>Kullanıcı</th><th class="text-end">Puan</th><th class="text-end">Çözülen</th><th class="text-end">Başarı</th></tr></thead>
+        <tbody>
+        {% for s in tablo %}
+          <tr class="{% if kullanici and s.id == kullanici.id %}ben{% endif %}">
+            <td>{{ ["🥇", "🥈", "🥉"][s.sira - 1] if s.sira <= 3 else s.sira }}</td>
+            <td><a class="profil-link" href="{{ url_for('yarisma.profil', kullanici_adi=s.kullanici_adi) }}">{{ s.avatar }} {{ s.kullanici_adi }}</a>{% if kullanici and s.id == kullanici.id %} <small>(sen)</small>{% endif %}</td>
+            <td class="text-end"><b>{{ s.puan }}</b></td>
+            <td class="text-end">{{ s.cozulen }}</td>
+            <td class="text-end">%{{ s.basari }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <p class="text-center text-white">Henüz kimse yok. İlk sen ol! <a href="{{ url_for('giris') }}">Giriş yap</a></p>
+{% endif %}
+
+<p class="text-center ipucu mt-3">Puan nasıl kazanılır? <a href="{{ url_for('yarisma.yarisma_listesi') }}">Yarışma</a> sorularını çöz
+  ve düellolarda rakiplerini yen. Her sorunun puanı var; süreli modda hızlı cevaplarsan ⚡ hız bonusu alırsın.
+  Bir soru sadece ilk çözüşünde puan verir. (PDF ve konu dokümanlarındaki sorular pratik içindir, puan vermez.)</p>
+
+{% include "_sayfa_alt.html" %}

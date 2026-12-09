@@ -32,14 +32,26 @@ def bosluk_yap(cumle, kelime_baslangic, kelime_bitis):
     return cumle[:kelime_baslangic] + "______" + cumle[kelime_bitis:]
 
 
+def soru_puani(gecme_sayisi, en_cok):
+    """Sorunun puanı: Cevap metinde ÇOK geçen bir kavramsa kolaydır (10 puan),
+    az geçen bir kavramsa zordur (30 puan). Arası 20 puan."""
+    oran = gecme_sayisi / en_cok
+    if oran >= 0.5:
+        return 10
+    if oran >= 0.2:
+        return 20
+    return 30
+
+
 def soru_uret(cumleler, tum_metin, secenek_sayisi=4):
     """Her cümleden bir boşluk doldurma sorusu üretir.
 
     Dönen liste şu şekilde sözlüklerden oluşur:
-    {"soru": "...______...", "cevap": "mitokondri", "secenekler": [4 şık]}
+    {"soru": "...______...", "cevap": "mitokondri", "secenekler": [4 şık], "puan": 20}
     """
     sayilar = kok_sayilari(tum_metin)
     halleri = en_sik_halleri(tum_metin)
+    en_cok = max(sayilar.values(), default=1)   # en sık kavram kaç kez geçiyor
     kullanilan = Counter()      # aynı kavram sürekli cevap olmasın diye
     sorular = []
 
@@ -76,6 +88,7 @@ def soru_uret(cumleler, tum_metin, secenek_sayisi=4):
             "soru": bosluk_yap(cumle, en_iyi.start(), en_iyi.end()),
             "cevap": kucult(cevap),
             "secenekler": secenekler,
+            "puan": soru_puani(sayilar[cevap_koku], en_cok),
         })
     return sorular
 

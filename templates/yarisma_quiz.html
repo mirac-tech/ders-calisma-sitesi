@@ -1,0 +1,42 @@
+{% set sayfa_basligi = konu %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-3 giris">🎯 {{ konu }}</h2>
+{% if not kullanici %}
+<div class="davet mb-3">Yarışma sorularını çözüp puan kazanmak için <a href="{{ url_for('giris') }}">giriş yap</a>.</div>
+{% endif %}
+
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h4 class="mb-0">Quiz</h4>
+      <label class="sureli-anahtar"><input type="checkbox" id="sureli-mod" checked> ⏱️ Süreli mod (20 sn, hız bonusu)</label>
+      <span id="quiz-skor" class="skor">✅ 0 &nbsp; ❌ 0</span>
+    </div>
+    <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.1);">
+      <div id="quiz-ilerleme" class="progress-bar" style="width: 0%; background: linear-gradient(90deg, #f0f, #0ff);"></div>
+    </div>
+    <div id="quiz-alan">
+      <div class="text-center py-3">
+        <p>{{ sorular|length }} soru · toplam {{ sorular|sum(attribute="puan") }} puan</p>
+        <button class="btn btn-primary btn-lg" id="basla">Başla 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+  var SORULAR = {{ sorular|tojson }};   // dikkat: cevaplar bu listede YOK
+  var QUIZ_AYAR = { sureli: true, otomatik: false };
+</script>
+<script src="{{ url_for('static', filename='ozetlab.js') }}"></script>
+<script>
+  // Otomatik başlamasın: kullanıcı "Başla"ya basınca başlasın (süre ona göre işlesin)
+  document.getElementById("basla").onclick = function () {
+    AYAR.sureli = document.getElementById("sureli-mod").checked;
+    quizBaslat(SORULAR);
+  };
+</script>
+</body>
+</html>

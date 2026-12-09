@@ -1,0 +1,66 @@
+{% set sayfa_basligi = "Düello" %}
+{% include "_sayfa_ust.html" %}
+
+<h2 class="text-center text-white mb-2 giris">⚔️ Düello</h2>
+<p class="text-center ipucu mt-0 mb-4 giris">Bir arkadaşını davet et: ikiniz de aynı {{ 5 }} soruyu süreli çözersiniz.
+  Kim daha çok puan alırsa kazanır ve skor tablosuna +30 bonus puan alır (günde en fazla 3 düello).</p>
+
+<div class="neon mb-4 giris">
+  <div class="neon-ic">
+    <h5>Yeni düello</h5>
+    {% if kisiler %}
+    <form method="POST" action="{{ url_for('topluluk.duello_yeni') }}" class="row g-2">
+      <div class="col-md-4">
+        <label class="mb-1">Rakip</label>
+        <select name="rakip" class="form-control" required>
+          {% for k in kisiler %}<option value="{{ k.kullanici_adi }}" {% if k.kullanici_adi == secili_rakip %}selected{% endif %}>{{ k.avatar }} {{ k.kullanici_adi }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="mb-1">Yarışma konusu</label>
+        <select name="ozel_konu" class="form-control">
+          <option value="">— Vikipedi konusu yazacağım —</option>
+          {% for k in ozel_konular %}<option value="{{ k.konu }}">{{ k.konu }} ({{ k.sayi }} soru)</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="mb-1">veya Vikipedi konusu</label>
+        <input name="vikipedi_konu" class="form-control" placeholder="ör. Fotosentez">
+      </div>
+      <div class="col-12"><button class="btn btn-primary">⚔️ Davet et</button>
+        <small class="ipucu ms-2">Vikipedi konusunda soruların hazırlanması birkaç saniye sürebilir.</small></div>
+    </form>
+    {% else %}
+    <p class="mb-0">Düello için başka üyelerin olması lazım. Arkadaşlarını siteye davet et!</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="neon giris">
+  <div class="neon-ic">
+    <h5>Düellolarım</h5>
+    {% for d in duellolar %}
+    {% set ben_davet = d.davet_eden == kullanici.id %}
+    <a class="forum-satir" href="{{ url_for('topluluk.duello', duello_id=d.id) }}">
+      <div class="forum-avatar">⚔️</div>
+      <div class="flex-grow-1">
+        <div class="forum-baslik">{{ d.davet_eden_adi }} vs {{ d.rakip_adi }} · {{ d.konu }}</div>
+        <small class="ipucu mt-0">{{ d.tarih[:16] }}</small>
+      </div>
+      <div class="text-end">
+        {% if d.durum == "bitti" %}
+          {% if d.kazanan == kullanici.id %}<span class="badge bg-success">Kazandın 🏆</span>
+          {% elif d.kazanan %}<span class="badge bg-secondary">Kaybettin</span>
+          {% else %}<span class="badge bg-info text-dark">Berabere</span>{% endif %}
+        {% elif d.durum == "reddedildi" %}<span class="badge bg-dark">Reddedildi</span>
+        {% elif d.benim_cevap == 0 %}<span class="badge bg-warning text-dark">Senin sıran!</span>
+        {% else %}<span class="badge bg-secondary">Rakip bekleniyor</span>{% endif %}
+      </div>
+    </a>
+    {% else %}
+    <p class="mb-0">Henüz düellon yok.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% include "_sayfa_alt.html" %}
