@@ -1,0 +1,11 @@
+# Render.com ayarları: siteyi bu dosyaya bakarak kurar.
+services:
+  - type: web
+    name: ozetlab
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true   # Render rastgele gizli anahtar üretir
