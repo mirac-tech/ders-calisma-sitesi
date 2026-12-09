@@ -1,14 +1,14 @@
 from flask import Flask, render_template, request
 import pdfplumber
 from ozet import ozet_cikar          # YENİ: ozet.py'deki fonksiyonu al
-
+from sorular import soru_uret
 app = Flask(__name__)
 
 @app.route("/", methods=["GET", "POST"])
 def ana_sayfa():
     metin = ""
     ozet = ""                         # YENİ: özet de başta boş
-
+    sorular = []
     if request.method == "POST":
         dosya = request.files["pdf_dosyasi"]
 
@@ -20,8 +20,8 @@ def ana_sayfa():
 
         if metin:                                      # YENİ: metin varsa
             ozet = "\n\n".join(ozet_cikar(metin))      # YENİ: özeti çıkar
-
-    return render_template("index.html", metin=metin, ozet=ozet)   # YENİ: ozet'i de gönder
+            sorular = soru_uret(ozet_cikar(metin))
+    return render_template("index.html", metin=metin, ozet=ozet,sorular=sorular)   # YENİ: ozet'i de gönder
 
 if __name__ == "__main__":
     app.run(debug=True)

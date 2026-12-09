@@ -18,6 +18,20 @@
         <h2 class="mt-4">PDF'teki özet</h2>
         <pre>{{ ozet }}</pre>
     {% endif %}
+    {% if sorular %}
+<h3 class="mt-4">Boşluk Doldurma Soruları</h3>
+{% for soru, cevap in sorular %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <p>{{ soru }}</p>
+      <details>
+        <summary>Cevabı göster</summary>
+        <b>{{ cevap }}</b>
+      </details>
+    </div>
+  </div>
+{% endfor %}
+{% endif %}
     {% if metin %}
         <h2 class="mt-4">PDF'teki metin</h2>
         <pre>{{ metin }}</pre>

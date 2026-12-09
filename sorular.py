@@ -1,6 +1,6 @@
 from sklearn.feature_extraction.text import TfidfVectorizer
 def bosluk_yap(cumle,kelime):
-    soru=cumle.replace(kelime,"______")
+    soru=cumle.replace(kelime,"______",1)
     return soru
 
 def soru_uret(cumleler):
@@ -19,12 +19,13 @@ def soru_uret(cumleler):
         soru = bosluk_yap(cumleler[i].lower(), en_onemli)
         sorular.append((soru, en_onemli))
     return sorular
-cumleler = [
-    "Mitokondri hücrenin enerji santralidir.",
-    "Ribozom hücrenin protein fabrikasıdır.",
-    "Çekirdek hücrenin yönetim merkezidir.",
-]
-for soru, cevap in soru_uret(cumleler):
-    print("Soru:", soru)
-    print("Cevap:", cevap)
-    print()
+if __name__ == "__main__":
+    cumleler = [
+        "Mitokondri hücrenin enerji santralidir.",
+        "Ribozom hücrenin protein fabrikasıdır.",
+        "Çekirdek hücrenin yönetim merkezidir.",
+    ]
+    for soru, cevap in soru_uret(cumleler):
+        print("Soru:", soru)
+        print("Cevap:", cevap)
+        print()
