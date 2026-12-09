@@ -135,6 +135,16 @@
         @keyframes titre { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
         .btn-neon { background: transparent; color: #0ff; border: 1px solid #0ff; }
         .btn-neon:hover { background: #0ff; color: #0f0c29; box-shadow: 0 0 12px #0ff; }
+
+        /* ---------- 9) Önem çubukları ve soru-cevap ---------- */
+        .cubuk { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        .cubuk div { height: 100%; background: linear-gradient(90deg, #f0f, #0ff); box-shadow: 0 0 8px #0ff;
+                     animation: dol 1.2s ease; }
+        @keyframes dol { from { width: 0; } }
+        .cevap-kart { border-left: 3px solid #0ff; background: rgba(0,255,255,0.06);
+                      padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; }
+        .cevap-kart mark { background: rgba(255,0,255,0.35); color: #fff; padding: 0 2px; }
+        .neon-ic label { cursor: pointer; }
     </style>
 </head>
 <body>
@@ -163,11 +173,57 @@
     <div class="neon-ic">
       <h5>📄 PDF yükle</h5>
       <form method="POST" enctype="multipart/form-data">
-        <input type="file" name="pdf_dosyasi" accept=".pdf" class="form-control mb-2">
+        <input type="file" name="pdf_dosyasi" accept=".pdf" class="form-control mb-2" multiple>
+        <div class="d-flex flex-wrap gap-3 mb-2">
+          <label><input type="radio" name="tur" value="not" checked> 📘 Ders notu</label>
+          <label><input type="radio" name="tur" value="sinav"> 📜 Çıkmış sınav soruları <small class="text-secondary">(birden çok PDF seçebilirsin)</small></label>
+        </div>
         <button type="submit" class="btn btn-primary">Yükle</button>
       </form>
+      {% if hata %}<div class="alert alert-danger mt-3 mb-0">{{ hata }}</div>{% endif %}
     </div>
   </div>
+
+  {% if onem or cikmis %}
+  <!-- Önemli konular -->
+  <div class="neon egilen mb-4 giris">
+    <div class="neon-ic">
+      {% if cikmis %}
+        <h4>🔥 Sık çıkan konular</h4>
+        <p class="ipucu mt-0">{{ sinav_sayisi }} sınav incelendi. Kavramlar kaç sınavda çıktığına göre sıralandı.</p>
+        {% for k in cikmis %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between"><b>{{ k.kavram }}</b><span>{{ k.sinav }} / {{ sinav_sayisi }} sınav · {{ k.sayi }} kez</span></div>
+          <div class="cubuk"><div style="width: {{ k.yuzde }}%"></div></div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <h4>⭐ Önem derecesi</h4>
+        <p class="ipucu mt-0">Notta en çok geçen kavramlar. (Çıkma olasılığı için çıkmış sınav PDF'leri yükle.)</p>
+        {% for k in onem %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between"><b>{{ k.kavram }}</b><span>{{ k.sayi }} kez</span></div>
+          <div class="cubuk"><div style="width: {{ k.yuzde }}%"></div></div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if metin %}
+  <!-- Soru-cevap -->
+  <div class="neon mb-4 giris">
+    <div class="neon-ic">
+      <h4>💬 Soru sor</h4>
+      <form id="soru-formu" class="d-flex gap-2">
+        <input id="soru-kutusu" class="form-control" placeholder="Örn: Mitokondrinin görevi nedir?">
+        <button class="btn btn-primary">Sor</button>
+      </form>
+      <div id="cevap-alan" class="mt-3"></div>
+    </div>
+  </div>
+  {% endif %}
 
   {% if ozet %}
   <div class="neon egilen mb-4 giris">
@@ -348,6 +404,48 @@
   }
 
   if (SORULAR.length) quizBaslat(SORULAR);
+
+  // ---------- Soru-cevap ----------
+  // Sayfa yenilenmeden soruyu sunucuya (/sor) gönderiyoruz: buna "fetch" denir.
+  var soruFormu = document.getElementById("soru-formu");
+  if (soruFormu) {
+    soruFormu.addEventListener("submit", function (e) {
+      e.preventDefault();                       // formun sayfayı yenilemesini engelle
+      var soru = document.getElementById("soru-kutusu").value;
+      var alan = document.getElementById("cevap-alan");
+      alan.textContent = "Aranıyor...";
+      fetch("/sor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ soru: soru })
+      })
+        .then(function (cevap) { return cevap.json(); })
+        .then(function (veri) {
+          alan.innerHTML = "";
+          if (veri.hata) { alan.textContent = veri.hata; return; }
+          if (!veri.cevaplar.length) { alan.textContent = "Bu soruyla ilgili bir bölüm bulamadım 😕"; return; }
+          // Sorudaki kelimelerin ilk 5 harfini bul, paragrafta bunlarla başlayan kelimeleri vurgula
+          var kokler = soru.toLocaleLowerCase("tr").match(/[a-zçğıöşü]{4,}/g) || [];
+          kokler = kokler.map(function (k) { return k.slice(0, 5); });
+          veri.cevaplar.forEach(function (c, i) {
+            var kart = document.createElement("div");
+            kart.className = "cevap-kart";
+            var baslik = document.createElement("div");
+            baslik.className = "ipucu mt-0 mb-1";
+            baslik.textContent = (i === 0 ? "🎯 En alakalı bölüm" : "Diğer ilgili bölüm") + " · benzerlik %" + c.puan;
+            kart.appendChild(baslik);
+            c.paragraf.split(/(\s+)/).forEach(function (kelime) {
+              var kucuk = kelime.toLocaleLowerCase("tr");
+              var vurgula = kokler.some(function (k) { return kucuk.startsWith(k); });
+              var parca = document.createElement(vurgula ? "mark" : "span");
+              parca.textContent = kelime;
+              kart.appendChild(parca);
+            });
+            alan.appendChild(kart);
+          });
+        });
+    });
+  }
 
   // ---------- Konfeti ----------
   function konfetiPatlat(x, y) {

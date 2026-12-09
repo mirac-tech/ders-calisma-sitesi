@@ -31,6 +31,8 @@ YASAKLI = {
     "puan", "puandır", "seçenek", "şık", "açıklayınız", "yazınız", "nedir",
     "nelerdir", "belirtiniz", "veriniz", "örnek", "örnekler", "ders", "dersi",
     "notu", "notları", "bölüm", "konu", "sayfa", "vize", "final", "sınav", "sınavı",
+    "hangi", "görevi", "görevleri", "arasındaki", "farkları", "farkı", "özellikleri",
+    "özelliği", "ortak", "demektir", "anlatınız", "karşılaştırınız", "tanımlayınız",
 }
 
 
