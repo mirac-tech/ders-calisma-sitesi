@@ -1,0 +1,12 @@
+# Python'ın otomatik oluşturduğu dosyalar
+__pycache__/
+*.pyc
+
+# Sanal ortam
+venv/
+
+# Yüklenen PDF'lerden çıkarılan geçici metinler
+yuklemeler/
+
+# Kişisel deneme dosyası
+deneme.py
