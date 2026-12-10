@@ -38,6 +38,10 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # en fazla 20 MB yükleme
 # SameSite=Lax: başka bir site, kullanıcının adına bizim sitemize form gönderemesin (CSRF koruması)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
+# 🛡️ Bekçi: kötüye kullananları (aşırı istek, kod spamı, saldırı taraması) otomatik engeller.
+import bekci  # noqa: E402
+bekci.kur(app)
+
 # Yüklenen PDF'lerin metnini burada saklarız (soru-cevap için lazım)
 KLASOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuklemeler")
 os.makedirs(KLASOR, exist_ok=True)

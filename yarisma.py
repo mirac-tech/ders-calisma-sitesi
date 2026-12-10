@@ -86,7 +86,17 @@ def yarisma_quiz(konu):
 def admin():
     return render_template("admin.html", tablo=vt.skor_tablosu(yasaklilar=True),
                            ozel_sorular=vt.ozel_sorular(),
-                           sikayetler=vt.sikayetli_icerikler())
+                           sikayetler=vt.sikayetli_icerikler(),
+                           bekci=vt.guvenlik_raporu())
+
+
+@yarisma_bp.route("/admin/engel_kaldir", methods=["POST"])
+@admin_gerekli
+def engel_kaldir():
+    """Bekçinin koyduğu IP engelini kaldırır (yanlışlıkla engellenen biri için)."""
+    vt.ip_engel_kaldir(request.form.get("ip", ""))
+    flash("Engel kaldırıldı.")
+    return redirect(url_for("yarisma.admin") + "#bekci")
 
 
 @yarisma_bp.route("/admin/yasak/<int:kullanici_id>", methods=["POST"])

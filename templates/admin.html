@@ -69,6 +69,45 @@
   </div>
 </div>
 
+<!-- 🛡️ Bekçi raporu -->
+{% set aktif_engeller, guvenlik_olaylari = bekci %}
+<div class="neon mb-4 giris" id="bekci">
+  <div class="neon-ic">
+    <h4 class="mb-1">🛡️ Bekçi raporu</h4>
+    <p class="ipucu mt-0">Aşırı istek, giriş kodu spamı ve saldırı taraması yapan IP'ler otomatik engellenir (15 dk → 1 saat → 24 saat).</p>
+    {% if aktif_engeller %}
+      <h6>Şu an engelli ({{ aktif_engeller|length }})</h6>
+      <ul class="list-unstyled">
+        {% for e in aktif_engeller %}
+          <li class="mb-1">
+            <code>{{ e.ip }}</code> · {{ (e.kalan // 60) + 1 }} dk kaldı · {{ e.sayac }}. engel
+            <form method="POST" action="{{ url_for('yarisma.engel_kaldir') }}" class="d-inline">
+              <input type="hidden" name="ip" value="{{ e.ip }}">
+              <button class="btn btn-sm btn-outline-light py-0">Engeli kaldır</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>✅ Şu an engelli kimse yok.</p>
+    {% endif %}
+    {% if guvenlik_olaylari %}
+      <h6 class="mt-3">Son olaylar</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-dark mb-0">
+          <thead><tr><th>Zaman</th><th>IP</th><th>Kural</th><th>Kullanıcı</th><th>Adres</th><th>Ceza</th></tr></thead>
+          <tbody>
+            {% for o in guvenlik_olaylari %}
+              <tr><td>{{ o.zaman }}</td><td><code>{{ o.ip }}</code></td><td>{{ o.kural }}</td>
+                  <td>{{ o.kullanici_adi or "—" }}</td><td><small>{{ o.adres }}</small></td><td>{{ o.sure_dk }} dk</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
 <!-- Yarışma sorusu ekleme -->
 <div class="neon mb-4 giris" id="sorular">
   <div class="neon-ic">

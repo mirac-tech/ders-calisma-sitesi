@@ -148,6 +148,23 @@ def tablolari_olustur():
         sutun_ekle(db, "sorular", "konu", "TEXT")
         sutun_ekle(db, "sorular", "ozel", "INTEGER NOT NULL DEFAULT 0")   # 1 = admin ekledi
         sutun_ekle(db, "cozumler", "hiz_bonusu", "INTEGER NOT NULL DEFAULT 0")
+        # Bekçi (bekci.py): engellenen IP'ler ve güvenlik olayları
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS ip_engelleri (
+                ip        TEXT PRIMARY KEY,
+                bitis     REAL NOT NULL,              -- engelin biteceği zaman (time.time())
+                sayac     INTEGER NOT NULL DEFAULT 0  -- kaçıncı engel (süre buna göre uzar)
+            );
+            CREATE TABLE IF NOT EXISTS guvenlik_olaylari (
+                id           INTEGER PRIMARY KEY AUTOINCREMENT,
+                ip           TEXT NOT NULL,
+                kural        TEXT NOT NULL,
+                kullanici_id INTEGER,
+                adres        TEXT,
+                sure_dk      INTEGER NOT NULL,
+                zaman        TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+            );
+        """)
 
 
 def sutun_ekle(db, tablo, sutun, tanim):
@@ -727,3 +744,46 @@ def secenekleri_kaydet(sorular):
 
 
 tablolari_olustur()
+
+
+# ---------------- Bekçi (güvenlik) ----------------
+
+def ip_engel_kalan(ip):
+    """IP engelliyse kalan saniyeyi, değilse 0 döndürür."""
+    with baglan() as db:
+        satir = db.execute("SELECT bitis FROM ip_engelleri WHERE ip = ?", (ip,)).fetchone()
+    if satir is None:
+        return 0
+    return max(0, int(satir["bitis"] - time.time()))
+
+
+def ip_engelle(ip, kural, sureler, kullanici_id, adres):
+    """IP'yi engeller. Daha önce engellendiyse bir sonraki (daha uzun) süreyi kullanır.
+    Kaç saniye engellendiğini döndürür."""
+    with baglan() as db:
+        satir = db.execute("SELECT sayac FROM ip_engelleri WHERE ip = ?", (ip,)).fetchone()
+        sayac = (satir["sayac"] if satir else 0) + 1
+        sure = sureler[min(sayac, len(sureler)) - 1]
+        db.execute("INSERT OR REPLACE INTO ip_engelleri (ip, bitis, sayac) VALUES (?, ?, ?)",
+                   (ip, time.time() + sure, sayac))
+        db.execute("INSERT INTO guvenlik_olaylari (ip, kural, kullanici_id, adres, sure_dk) VALUES (?, ?, ?, ?, ?)",
+                   (ip, kural, kullanici_id, adres, sure // 60))
+    return sure
+
+
+def guvenlik_raporu():
+    """Admin paneli için: aktif engeller ve son 50 olay."""
+    with baglan() as db:
+        aktif = [dict(s) for s in db.execute(
+            "SELECT ip, sayac, CAST(bitis - ? AS INTEGER) AS kalan FROM ip_engelleri WHERE bitis > ? ORDER BY bitis DESC",
+            (time.time(), time.time()))]
+        olaylar = [dict(s) for s in db.execute(
+            """SELECT g.*, k.kullanici_adi FROM guvenlik_olaylari g
+               LEFT JOIN kullanicilar k ON k.id = g.kullanici_id ORDER BY g.id DESC LIMIT 50""")]
+    return aktif, olaylar
+
+
+def ip_engel_kaldir(ip):
+    """Admin engeli kaldırır; sayaç da sıfırlanır."""
+    with baglan() as db:
+        db.execute("DELETE FROM ip_engelleri WHERE ip = ?", (ip,))
