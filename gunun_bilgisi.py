@@ -5,6 +5,8 @@ Her bilginin "konu" alanı, tıklayınca o konunun çalışma dokümanını açm
 Yeni bilgi eklemek istersen listeye aynı şekilde bir sözlük eklemen yeterli.
 """
 import datetime
+import json
+import os
 
 BILGILER = [
     {"baslik": "İlk bilgisayar 'bug'ı gerçek bir böcekti",
@@ -137,7 +139,23 @@ BILGILER = [
 ]
 
 
+# İçerik ajanının her hafta eklediği yeni bilgiler bu dosyada (GitHub'dan git pull ile gelir).
+EK_DOSYA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icerik", "bilgiler.json")
+
+
+def tum_bilgiler():
+    """Elle yazdığımız liste + ajanın eklediği bilgiler. Dosyayı her seferinde okuyoruz,
+    böylece yeni bilgi gelince siteyi yeniden başlatmaya gerek kalmıyor."""
+    try:
+        with open(EK_DOSYA, encoding="utf-8") as f:
+            ekler = [b for b in json.load(f) if b.get("baslik") and b.get("metin")]
+    except (OSError, ValueError):
+        ekler = []
+    return BILGILER + ekler
+
+
 def gunun_bilgisi():
     """Bugünün bilgisini döndürür. toordinal() tarihi bir sayıya çevirir (her gün 1 artar);
     % (mod) ile listenin sonuna gelince başa döneriz."""
-    return BILGILER[datetime.date.today().toordinal() % len(BILGILER)]
+    liste = tum_bilgiler()
+    return liste[datetime.date.today().toordinal() % len(liste)]

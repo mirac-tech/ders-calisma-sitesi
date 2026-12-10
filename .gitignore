@@ -14,3 +14,6 @@ deneme.py
 # Veritabanı (kullanıcılar, puanlar) ve gizli ayarlar (Gmail uygulama şifresi)
 veritabani.db
 .env
+
+# Haftalık soruların cevaplarını açan gizli anahtar (sadece PythonAnywhere'de)
+ozel_anahtar.pem
