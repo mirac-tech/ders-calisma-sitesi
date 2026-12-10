@@ -42,6 +42,14 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 import bekci  # noqa: E402
 bekci.kur(app)
 
+# Günde bir kez (günün ilk ziyaretinde) yedek + haftalık içerik. Ücretsiz planda cron olmadığı için.
+import gunluk_isler  # noqa: E402
+
+
+@app.before_request
+def gunluk_kontrol():
+    gunluk_isler.gerekirse_calistir()
+
 # Yüklenen PDF'lerin metnini burada saklarız (soru-cevap için lazım)
 KLASOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuklemeler")
 os.makedirs(KLASOR, exist_ok=True)

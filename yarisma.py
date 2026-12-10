@@ -10,6 +10,7 @@ import random
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
+import gunluk_isler
 import veritabani as vt
 from rozetler import rozetleri_hesapla
 from yardimcilar import admin_gerekli, aktif_kullanici, giris_gerekli
@@ -87,7 +88,16 @@ def admin():
     return render_template("admin.html", tablo=vt.skor_tablosu(yasaklilar=True),
                            ozel_sorular=vt.ozel_sorular(),
                            sikayetler=vt.sikayetli_icerikler(),
-                           bekci=vt.guvenlik_raporu())
+                           bekci=vt.guvenlik_raporu(), son_gunluk=gunluk_isler.son_calisma())
+
+
+@yarisma_bp.route("/admin/gunluk", methods=["POST"])
+@admin_gerekli
+def gunluk_simdi():
+    """Yedek + haftalık içerik indirme/aktarma işini hemen başlatır."""
+    gunluk_isler.simdi_calistir()
+    flash("Yedek ve içerik güncellemesi arka planda başladı. Birkaç saniye sonra sayfayı yenile.")
+    return redirect(url_for("yarisma.admin") + "#bekci")
 
 
 @yarisma_bp.route("/admin/engel_kaldir", methods=["POST"])

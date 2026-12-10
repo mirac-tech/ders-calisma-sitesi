@@ -6,7 +6,8 @@ Yeni bilgi eklemek istersen listeye aynı şekilde bir sözlük eklemen yeterli.
 """
 import datetime
 import json
-import os
+
+from gunluk_isler import icerik_yolu
 
 BILGILER = [
     {"baslik": "İlk bilgisayar 'bug'ı gerçek bir böcekti",
@@ -139,15 +140,14 @@ BILGILER = [
 ]
 
 
-# İçerik ajanının her hafta eklediği yeni bilgiler bu dosyada (GitHub'dan git pull ile gelir).
-EK_DOSYA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icerik", "bilgiler.json")
+# İçerik ajanının her hafta eklediği yeni bilgiler (site günde bir GitHub'dan indirir: gunluk_isler.py).
 
 
 def tum_bilgiler():
     """Elle yazdığımız liste + ajanın eklediği bilgiler. Dosyayı her seferinde okuyoruz,
     böylece yeni bilgi gelince siteyi yeniden başlatmaya gerek kalmıyor."""
     try:
-        with open(EK_DOSYA, encoding="utf-8") as f:
+        with open(icerik_yolu("bilgiler.json"), encoding="utf-8") as f:
             ekler = [b for b in json.load(f) if b.get("baslik") and b.get("metin")]
     except (OSError, ValueError):
         ekler = []

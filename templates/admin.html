@@ -75,6 +75,10 @@
   <div class="neon-ic">
     <h4 class="mb-1">🛡️ Bekçi raporu</h4>
     <p class="ipucu mt-0">Aşırı istek, giriş kodu spamı ve saldırı taraması yapan IP'ler otomatik engellenir (15 dk → 1 saat → 24 saat).</p>
+    <p class="mb-2">💾 Günlük yedek + haftalık içerik en son: <b>{{ son_gunluk or "henüz çalışmadı" }}</b>
+      <form method="POST" action="{{ url_for('yarisma.gunluk_simdi') }}" class="d-inline">
+        <button class="btn btn-sm btn-outline-light py-0 ms-2">Şimdi çalıştır</button>
+      </form></p>
     {% if aktif_engeller %}
       <h6>Şu an engelli ({{ aktif_engeller|length }})</h6>
       <ul class="list-unstyled">

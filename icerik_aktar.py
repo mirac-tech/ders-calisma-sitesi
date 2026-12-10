@@ -1,7 +1,7 @@
 """Ajanların GitHub'a eklediği haftalık soruları veritabanına aktarır.
 
-PythonAnywhere'de her gün otomatik çalışır (Görevler / Tasks sekmesi):
-  cd /home/ahmtmrcdmr/ders-calisma-sitesi && git pull -q && python3.13 icerik_aktar.py
+Her gün gunluk_isler.py tarafından otomatik çağrılır. Elle çalıştırmak için:
+  python3.13 icerik_aktar.py
 
 Aynı soru ikinci kez eklenmez (veritabanında UNIQUE kuralı var), yani her gün
 çalışması sorun değil. Günün bilgileri (icerik/bilgiler.json) veritabanına
@@ -11,16 +11,16 @@ import json
 import os
 
 import veritabani as vt
-from icerik_sifre import KLASOR, coz
-
-SORU_DOSYASI = os.path.join(KLASOR, "icerik", "sorular.json")
+from gunluk_isler import icerik_yolu
+from icerik_sifre import coz
 
 
 def aktar():
-    if not os.path.exists(SORU_DOSYASI):
+    dosya = icerik_yolu("sorular.json")
+    if not os.path.exists(dosya):
         print("Henüz haftalık soru yok.")
         return
-    with open(SORU_DOSYASI, encoding="utf-8") as f:
+    with open(dosya, encoding="utf-8") as f:
         sorular = json.load(f)
     vt.tablolari_olustur()
     yeni = 0

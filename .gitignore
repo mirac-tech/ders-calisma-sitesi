@@ -20,3 +20,6 @@ ozel_anahtar.pem
 
 # Veritabanı yedekleri (kişisel veri içerir, sadece PythonAnywhere diskinde)
 yedekler/
+
+# Sitenin GitHub'dan her gün indirdiği güncel içerik kopyası
+icerik_canli/
