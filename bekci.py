@@ -14,6 +14,8 @@ Kural çiğnenirse IP adresi geçici engellenir. Tekrar ederse süre uzar:
 15 dakika -> 1 saat -> 24 saat. Her olay "guvenlik_olaylari" tablosuna yazılır,
 admin panelindeki "Bekçi raporu"nda görünür; engeli oradan kaldırabilirsin.
 """
+import hmac
+import os
 import re
 import time
 from collections import defaultdict, deque
@@ -38,9 +40,33 @@ SUPHELI = re.compile(r"(wp-|\.php|\.env|\.git/|phpmyadmin|/admin\.|\.\./|/etc/pa
 _gecmis = defaultdict(deque)
 
 
+def _vercelden_mi_geldi():
+    """İstek ozetlab.com.tr üzerinden (Vercel aracılığıyla) mı geldi?
+
+    Vercel her isteğe gizli bir başlık (X-Origin-Secret) ekler. Değeri .env'deki
+    ORIGIN_SECRET ile aynıysa istek gerçekten Vercel'den gelmiştir. Başkası bu
+    başlığı uyduramaz çünkü şifreyi bilmez. (Java'da bir API anahtarını kontrol
+    etmek gibi düşünebilirsin.)"""
+    beklenen = os.environ.get("ORIGIN_SECRET")
+    gelen = request.headers.get("X-Origin-Secret", "")
+    # compare_digest: iki metni "sabit sürede" karşılaştırır, şifre tahmin
+    # saldırılarına karşı normal == yerine kullanılır.
+    return bool(beklenen) and hmac.compare_digest(gelen, beklenen)
+
+
 def ip_adresi():
-    """Ziyaretçinin gerçek IP'si. PythonAnywhere araya kendi sunucusunu koyduğu için
-    gerçek adresi X-Real-IP başlığında gönderir."""
+    """Ziyaretçinin gerçek IP'si.
+
+    - Doğrudan pythonanywhere.com adresinden gelenler: PythonAnywhere gerçek
+      adresi X-Real-IP başlığında gönderir.
+    - ozetlab.com.tr'den (Vercel üzerinden) gelenler: X-Real-IP artık Vercel'in
+      adresi olur, herkes aynı kişi gibi görünürdü. Gerçek adres Vercel'in
+      eklediği X-Vercel-Forwarded-For başlığındadır (virgüllü listenin ilki)."""
+    if _vercelden_mi_geldi():
+        liste = request.headers.get("X-Vercel-Forwarded-For") or request.headers.get("X-Forwarded-For", "")
+        ilk = liste.split(",")[0].strip()
+        if ilk:
+            return ilk
     return (request.headers.get("X-Real-IP") or request.remote_addr or "?").strip()
 
 

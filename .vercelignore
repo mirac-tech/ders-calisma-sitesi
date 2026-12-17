@@ -1,0 +1,5 @@
+# Vercel sadece aracı (proxy). Python kodunu oraya yüklemeye gerek yok.
+*
+!vercel.json
+!vercel_bos/
+!vercel_bos/**
