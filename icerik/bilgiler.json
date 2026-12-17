@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "baslik": "İlk .com adresi 1985'te alındı",
+    "metin": "İnternetteki ilk .com alan adı symbolics.com, 15 Mart 1985'te Symbolics adlı bir bilgisayar şirketi tarafından kaydedildi. Bu tarih, Web'in icadından yıllar önceydi. Adres 2009'da el değiştirdi ama bugün hâlâ yayında.",
+    "konu": "Alan adı"
+  },
+  {
+    "baslik": "YouTube'un ilk videosu 19 saniyeydi",
+    "metin": "YouTube'a yüklenen ilk video, kurucularından Jawed Karim'in 23 Nisan 2005'te paylaştığı \"Me at the zoo\" adlı 19 saniyelik kayıttır. Videoda Karim, San Diego Hayvanat Bahçesi'nde fillerin önünde durup hortumlarının çok uzun olduğunu söyler. Bu kısa video bugün yüz milyonlarca kez izlendi.",
+    "konu": "YouTube"
+  },
+  {
+    "baslik": "İlk solucan programı şaka yapıyordu",
+    "metin": "1971'de Bob Thomas'ın yazdığı Creeper programı, ARPANET'te bilgisayardan bilgisayara geçerek ekrana \"I'm the creeper, catch me if you can!\" (Ben sürüngenim, yakalayabilirsen yakala!) yazdı. Zarar vermiyordu ama ilk bilgisayar solucanı sayılır. Onu temizlemek için yazılan Reaper ise ilk 'antivirüs' olarak anılır.",
+    "konu": "Bilgisayar solucanı"
+  }
+]
